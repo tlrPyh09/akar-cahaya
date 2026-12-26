@@ -86,7 +86,7 @@ function goalAbu(P, W, thing) {
   if (!f.panggil) return W('laras', 'Temui Laras di alun-alun timur'); if (!f.ngengat) return ['Pancing Ngengat Bara ke mangkuk api, lalu serang', T(20, 5.4)]; if (!f.usai2) return null; if (!f.pulang) return W('kakek', 'Bawa Laras menemui Kakek di kampung'); return goalTitipan(P, W, thing);
 }
 function spotsAbu(o) {
-  const f = state.f; spotsKawah(o); spotsKota(o); spotsDasar(o); spotsLembah(o); spotsSenja(o); if (state.area !== 'tebing') return; o.push([-21.8, 10.1, 1.8, 'Istirahat', rest]); if (!SERBU) A.towers.forEach(([x, z], i) => { if (!f['menara' + i]) o.push([x, z + 3, 1.7, f.laras2 && sisa() > 0 ? 'Nyalakan' : 'Periksa', () => sulutMenara(i)]); });
+  const f = state.f; spotsKawah(o); spotsKota(o); spotsDasar(o); spotsLembah(o); spotsSenja(o); spotsZirah(o); if (state.area !== 'tebing') return; o.push([-21.8, 10.1, 1.8, 'Istirahat', rest]); if (!SERBU) A.towers.forEach(([x, z], i) => { if (!f['menara' + i]) o.push([x, z + 3, 1.7, f.laras2 && sisa() > 0 ? 'Nyalakan' : 'Periksa', () => sulutMenara(i)]); });
   if (!f.makan) o.push([26.6, 5, 1.6, 'Periksa', () => talk([['', f.ngengat ? 'Gerbangnya terbuka. Udara di baliknya sepanas tungku, dan jauh di bawah, lahar bernapas. Masih ada janji di kampung yang harus ditepati dulu.' : `Gerbang batu dengan tiga mata. ${menyala() ? menyala() + ' di antaranya menyala.' : 'Ketiganya padam.'}`]])]);
 }
 function kisahStep() { // true when something began

@@ -4,7 +4,7 @@
 'use strict';
 const JOB = { paladin: { n: 'Paladin', d: 'Bertahan di balik perisai, lalu menghukum.', dasar: 'cahaya', senjata: 'penjaga', cabang: ['Pedang', 'Perisai', 'Kiru', 'Puncak'] }, bara: { n: 'Ksatria Bara', d: 'Tanpa perisai. Makin sering mengenai musuh, makin menyala.', dasar: 'kbtebas', senjata: 'bbarang', cabang: ['Pedang', 'Nyala', 'Kiru', 'Puncak'] } };
 const ksatria = () => state.job === 'bara', jobnya = () => JOB[ksatria() ? 'bara' : 'paladin'], dasarJ = () => jobnya().dasar, cabangN = c => jobnya().cabang[c];
-const jurusKu = () => Object.keys(JURUS).filter(k => JURUS[k].c === 2 || (JURUS[k].job === 'bara') === ksatria()); // the shared branch of Kiru and the skills of this job
+const jurusKu = () => Object.keys(JURUS).filter(k => JURUS[k].c === 2 || (JURUS[k].job === 'bara') === ksatria()).filter(k => !BENTENG[k] || state.f.zb_ || state.f.zirah3); // the shared branch of Kiru and the skills of this job; the fortress shows once its armour is known of
 const pantas = id => BARANG[id].k !== 'senjata' || !!BARANG[id].besar === ksatria(); // a great sword needs two free hands
 // ---- changing the job: everything about the body stays, the skills and the sword change places ---------------------
 function gantiJob(j) { // gives back how many grades had to be let go, or -1 when nothing changed
@@ -12,7 +12,7 @@ function gantiJob(j) { // gives back how many grades had to be let go, or -1 whe
   s.lain = s.lain || {}; s.lain[lama] = { know: punya, slot: [...s.slot], senjata: s.gear.senjata }; const n = s.lain[j] || { know: { [JOB[j].dasar]: 1 }, slot: [JOB[j].dasar, null, null], senjata: JOB[j].senjata }; delete s.lain[j]; s.job = j;
   s.know = { ...n.know, ...K }; s.slot = [0, 1, 2].map(i => n.slot[i] && s.know[n.slot[i]] ? n.slot[i] : null); s.gear.senjata = BARANG[n.senjata] && count(n.senjata) ? n.senjata : JOB[j].senjata; if (!count(s.gear.senjata)) s.bag[s.gear.senjata] = 1;
   let lepas = 0; s.jp = total - habis(s); while (s.jp < 0) { const L = Object.keys(s.know).filter(k => JURUS[k].c !== 2 && !(k === JOB[j].dasar && s.know[k] < 2)).sort((a, b) => (JURUS[b].c === 3) - (JURUS[a].c === 3) || JURUS[b].r - JURUS[a].r); if (!L.length) { s.jp = 0; break; } if (--s.know[L[0]] < 1) { delete s.know[L[0]]; s.slot = s.slot.map(k => k === L[0] ? null : k); } lepas++; s.jp = total - habis(s); }
-  H.cd = {}; H.bara = H.balas = H.marah = 0; H.act = null; ZONA = []; APIZONA = []; segar(); H.hp = Math.min(H.hp, maxHp()); dress(); tombol(); return lepas;
+  H.cd = {}; H.bara = H.balas = H.marah = 0; H.act = null; ZONA = []; APIZONA = []; segar(); H.hp = Math.min(H.hp, maxHp()); dress(); siapZirah(); tombol(); return lepas;
 }
 const bisaGanti = () => !!state.f.jobbara && dekatApi() && !state.fight && !SERBU;
 let kabarJob = '';

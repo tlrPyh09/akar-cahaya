@@ -2,8 +2,8 @@
 'use strict';
 // The second armour of both jobs, with a helm that opens while he strolls and closes when danger comes:
 // the Paladin's spear and tower shield (assets/zirah3.js), and the heavy armour of the Ksatria Bara, which glows with his embers (assets/bara3.js).
-// Not in the story yet (it belongs to chapter 3): coba.html?zirah3 loads the pictures and puts it on.
-const zirah3 = () => !!SHEETS[ksatria() ? 'bara3' : 'zirah3'] && !!(state.f.zirah3 || Q.has('zirah3')), tank3 = () => ksatria() && zirah3(), leher = () => ksatria() ? LEHER_BARA : LEHER;
+// It is won in chapter 3 (zirahmisi.js), and its pictures are fetched then (benteng.js). coba.html?zirah3 puts it on right away.
+const zirah3 = () => !!SH[ksatria() ? 'bara3' : 'zirah3'] && !!(state.f.zirah3 && !state.f.zlepas || Q.has('zirah3')), tank3 = () => ksatria() && zirah3(), leher = () => ksatria() ? LEHER_BARA : LEHER;
 const wajah3 = n => (ksatria() ? 'bwajah' : 'zwajah') + n;
 const HELM = { v: 0, aman: 99, ke: 0, fig: null, api: null, a: 0, kaki: 0 }, GENTING = new Set(['strike', 'skill', 'cast', 'hurt', 'dodge', 'plunge', 'berat', 'tepis']); // v: 0 open to 3 closed; a: how far the embers have come out, 0 to 3
 function helmStep(dt) {

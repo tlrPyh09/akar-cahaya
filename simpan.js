@@ -38,7 +38,7 @@ const simpan = (() => {
     sibuk = 0;
   }
   // ---- while playing
-  const tenang = () => scene === 'play' && !state.fight && !state.bossOn && !SERBU && !UJI && !PALU && !KAWAN && !BURU && !H.act && !H.air && !H.y && !PET.masuk && free3(H.x, H.z) && !FOES.some(f => !f.dead && (f.elite || KIND[f.k].boss) && Math.hypot(f.x - H.x, f.z - H.z) < tune.titik_jarak);
+  const tenang = () => scene === 'play' && !state.fight && !state.bossOn && !SERBU && !UJI && !PALU && !KAWAN && !BURU && !zirahSibuk() && !H.act && !H.air && !H.y && !PET.masuk && free3(H.x, H.z) && !FOES.some(f => !f.dead && (f.elite || KIND[f.k].boss) && Math.hypot(f.x - H.x, f.z - H.z) < tune.titik_jarak);
   function langkah(dt) {
     if ((catat += dt) > 1) { catat = 0; if (tenang()) state.titik = [state.area, +H.x.toFixed(2), +H.z.toFixed(2), Math.max(.5, H.hp / maxHp())]; }
     const k = FOES.some(f => f.on && !f.dead && (f.elite || KIND[f.k].boss)); if (k && !kuat && scene === 'play') { tulis(); tanda('Titik simpan'); } kuat = k;

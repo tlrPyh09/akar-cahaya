@@ -31,7 +31,7 @@ function mulaiPalu() {
 const landasan_ = () => PALU && PALU.at || LANDASAN;
 function paluStep(dt) {
   const LANDASAN = landasan_();
-  const P = PALU; if (!P || scene !== 'palu') return; P.kena = Math.max(0, P.kena - dt * 3.2); if (P.jeda > 0) { P.jeda -= dt; if (P.jeda <= 0 && P.n >= (P.perlu || tune.palu_perlu)) return selesaiPalu(); return; }
+  const P = PALU; if (!P || scene !== 'palu') return; P.kena = Math.max(0, P.kena - dt * 3.2); if (P.jeda > 0) { P.jeda -= dt; duetPalu(P); if (P.jeda <= 0 && P.n >= (P.perlu || tune.palu_perlu)) return selesaiPalu(); return; }
   if (P.irama && P.t < P.T && P.t + dt >= P.T) sfx('detak1'); P.t += dt; const k = Math.min(1, P.t / P.T); if (vr() < dt * 26 * k) burst(LANDASAN[0] + (vr() - .5) * .4, .95, LANDASAN[1] + .15, 1, k > .8 ? '#fff0b0' : '#ff8a35', .7, { g: -1.6, l: .8 }); if ((P.api = (P.api || 0) - dt) < 0) { P.api = .16; lamp(LANDASAN[0], .8, LANDASAN[1] + .6, k > .85 ? '#ffe2a0' : '#ff7a2a', 3 + k * k * 24, 6, .3); }
   if (P.t > P.T + longgar()) pukulan(0, 'Terlambat');
 }
@@ -47,7 +47,7 @@ function selesaiPalu() {
   talk([['', 'Ketiga pecahan itu menyatu. Retakannya masih terlihat, seperti garis di telapak tangan.'], [LARAS_, 'Lebih ringan dari yang kuingat.', 3], [BRAM_, 'Dulu kau membawanya sendirian.'], ['', 'Bram mengusap cap di palunya, lama sekali.'], [BRAM_, 'Lunas, Kek.', 2], [LARAS_, 'Penjaga. Kalau kau terdesak di luar sana, aku akan datang. Itu janjiku sendiri.', 1], [BRAM_, rapi ? 'Tidak satu pun pukulanmu meleset! Ambil ini. Dan mulai sekarang aksesorimu juga bisa kutempa.' : 'Oh ya, dari tempaan tadi aku belajar satu trik. Mulai sekarang aksesorimu juga bisa kutempa.', 3]], () => { bagNow([['mata', 3]]); if (rapi) give('jimat', 2); state.jp++; flag('janji'); sfx('evolve'); banner('Janji Kakek lunas', rapi ? 'Aksesori bisa ditempa, 2 Jimat Tempa, 1 poin jurus' : 'Aksesori bisa ditempa, 1 poin jurus, Laras membantumu'); });
 }
 function besiDraw() { // the blade on the anvil, dull to white hot, and only while it is being struck
-  let q = WORLD.besi; if (!PALU || PALU.at) { if (q) q.visible = false; return; } if (!q) { q = WORLD.besi = new D3.Mesh(new D3.ConeGeometry(.13, .82, 4), new D3.MeshBasicMaterial({ color: '#333' })); q.rotation.set(0, 0, -Math.PI / 2); q.scale.z = .35; q.position.set(LANDASAN[0] + .06, .93, LANDASAN[1] + .05); A.g.add(q); }
+  besiZirah(); let q = WORLD.besi; if (!PALU || PALU.at || PALU.zirah) { if (q) q.visible = false; return; } if (!q) { q = WORLD.besi = new D3.Mesh(new D3.ConeGeometry(.13, .82, 4), new D3.MeshBasicMaterial({ color: '#333' })); q.rotation.set(0, 0, -Math.PI / 2); q.scale.z = .35; q.position.set(LANDASAN[0] + .06, .93, LANDASAN[1] + .05); A.g.add(q); }
   const P = PALU, k = P.jeda > 0 ? P.kena : Math.min(1, P.t / P.T), c = lin('#5a2016').lerp(lin('#ff6a1e'), Math.min(1, k * 1.5)).lerp(lin('#fff2b8'), Math.max(0, k - .6) * 2.2); q.visible = true; q.material.color.copy(c).multiplyScalar(.6 + k * 1.9);
 }
 function paluHud(u, W, S) { // the ring that closes in on the iron
@@ -139,7 +139,7 @@ const titipan = {
   step(dt) { paluStep(dt); endusStep(dt); lacakStep(dt); kawanStep(dt); },
   draw(t, dt) { jamuanDraw(); besiDraw(); kawanDraw(); perakDraw(t, dt); },
   // Anything that was going on ends when he stands somewhere else
-  reset() { SENJA.r = SENJA.on = SENJA.giring = SENJA.beres = 0; SENJA.nyala = [0, 0, 0]; PALU = ENDUS = null; CARI = 0; JAMUAN = 0; TANYA = null; $('pl').hidden = true; document.body.classList.remove('palu', 'milih'); if (KAWAN) { KAWAN.fig.hide(); KAWAN.fig.busy = 0; KAWAN = null; } jedaKawan = 6; pudar(); SULUT = []; temuKembar.satu = 0; if (WORLD && WORLD.meja) WORLD.meja.visible = false; perakReset(); },
+  reset() { zirahReset(); SENJA.r = SENJA.on = SENJA.giring = SENJA.beres = 0; SENJA.nyala = [0, 0, 0]; PALU = ENDUS = null; CARI = 0; JAMUAN = 0; TANYA = null; $('pl').hidden = true; document.body.classList.remove('palu', 'milih'); if (KAWAN) { KAWAN.fig.hide(); KAWAN.fig.busy = 0; KAWAN = null; } jedaKawan = 6; pudar(); SULUT = []; temuKembar.satu = 0; if (WORLD && WORLD.meja) WORLD.meja.visible = false; perakReset(); },
 };
 // ---- where to go for them, and what can be used -----------------------------------------------------------------------
 const TIGA = { bram: ['janji_', 'janji'], nira: ['resep_', 'resep'], sura: ['perak_', 'perak'] };
