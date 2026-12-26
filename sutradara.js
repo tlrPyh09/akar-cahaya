@@ -82,8 +82,10 @@ function adeganKiru(usai) {
 }
 let FILM_BERES = null;
 // ---- ?adegan=kiru: the scene alone, to be judged. Nothing is saved, the player's own journey is not touched ---------------
-const CONTOH = { kiru: () => { fresh(); state.f.met = 1; enter('padang', 14.6, 11); BAN = null; for (const f of FOES) f.fig.hide(); FOES = []; adeganKiru(() => { flag('kiru'); PET.happy = 1.4; later(1.6, () => pratonton(1)); }); } }[Q.get('adegan')];
+const CONTOH_ = { kiru: () => { fresh(); state.f.met = 1; enter('padang', 14.6, 11); BAN = null; for (const f of FOES) f.fig.hide(); FOES = []; adeganKiru(() => { flag('kiru'); PET.happy = 1.4; later(1.6, () => pratonton(1)); }); } };
+const usaiContoh = () => later(1.6, () => pratonton(1)), siapContoh = (area, x, z, f) => { // a Bab 1 journey just before the moment, made up on the spot
+  const s = JSON.parse(BAB[2].s); fresh(s); for (const k of ['last', 'usai', 'abu0', 'abu1', 'minyak2', 'jalanabu']) delete state.f[k]; for (const k in f) if (f[k]) state.f[k] = 1; else delete state.f[k]; state.kabarpohon = 0; H.hp = maxHp(); enter(area, x, z); H.hp = maxHp(); BAN = null; PACE = 9e9; for (const o of FOES) { o.fig.hide(); o.fig.busy = 0; } FOES = []; scene = 'play'; };
 function pratonton(lagi) {
-  if (!CONTOH) return 0; scene = 'title'; document.body.classList.add('idle'); $('m').hidden = false; $('p').textContent = ''; $('go').textContent = lagi ? 'Putar lagi' : 'Putar adegan'; $('go').disabled = false; $('bab').hidden = $('kode').hidden = true; $('new').hidden = false; $('new').textContent = 'Main gamenya'; $('new').onclick = () => { location.href = location.pathname; };
-  $('go').onclick = () => { layar.begin(); startAudio(); document.body.classList.remove('idle'); $('m').hidden = true; CONTOH(); }; return 1;
+  const main = CONTOH_[Q.get('adegan')]; if (!main) return 0; scene = 'title'; document.body.classList.add('idle'); $('m').hidden = false; $('p').textContent = ''; $('go').textContent = lagi ? 'Putar lagi' : 'Putar adegan'; $('go').disabled = false; $('bab').hidden = $('kode').hidden = true; $('new').hidden = false; $('new').textContent = 'Main gamenya'; $('new').onclick = () => { location.href = location.pathname; };
+  $('go').onclick = () => { layar.begin(); startAudio(); document.body.classList.remove('idle'); $('m').hidden = true; main(); }; return 1;
 }
