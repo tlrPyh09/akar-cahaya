@@ -2,7 +2,7 @@
 // The jump: over anything lower than the waist, never into a place one could not walk to,
 // and the blow from the air. Where he lands is settled when he leaves the ground, so nobody lands inside a stone.
 'use strict';
-const wish = () => { let x = joy.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.a || KEY.arrowleft ? 1 : 0), z = joy.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.w || KEY.arrowup ? 1 : 0); const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return scene === 'play' ? [x, z] : [0, 0]; };
+const wish = () => { if (FILM) return filmArah(); let x = joy.x + (KEY.d || KEY.arrowright ? 1 : 0) - (KEY.a || KEY.arrowleft ? 1 : 0), z = joy.y + (KEY.s || KEY.arrowdown ? 1 : 0) - (KEY.w || KEY.arrowup ? 1 : 0); const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } return scene === 'play' ? [x, z] : [0, 0]; };
 const tallAt = (x, z) => { const B = A.shape, k = B ? cellAt(B, x, z) : -1; return k >= 0 && B.tall[k] === 1; };
 const overhead = (x, z) => Math.abs(x) < A.w - .5 && z < frontZ(x) - .5 && z > backZ(x) + .9 && !(A.shut && A.shut(x, z)) && !(A.gate && !isOpen() && Math.hypot((x - A.gate[0]) / A.gate[2], (z - A.gate[1]) / A.gate[3]) < 1) && !tallAt(x, z);
 const footing = () => { const k = Object.keys(state.f).length + '.' + (A.gate ? +isOpen() : 0); if (A.footKey !== k) { A.footKey = k; A.foot = ground(); } return A.foot; };

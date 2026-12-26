@@ -58,7 +58,7 @@ const FOELIGHT = { mother: '#6fe8cc', king: '#ff7a30', gerhana: '#ffc455', laras
 function kilau(t, dt) {
   const U = LENS.mix.uniforms, boss = FOES.find(f => f.on && KIND[f.k].boss && !f.dead), base = boss ? .26 : 0; if (MOOD.hold > 0) MOOD.hold -= dt; const to = Math.max(base, MOOD.hold > 0 ? MOOD.to : 0) * tune.remang; MOOD.k += (to - MOOD.k) * (1 - Math.exp(-dt * (to > MOOD.k ? 13 : 3.6)));
   if (scene === 'title') MOOD.k = 0; { const f = .5 + .5 * tune.awan; SUNL.intensity = A.sun[1] * (1 + .3 * f) * (1 - .84 * MOOD.k); SKY.intensity = A.sky[2] * (1 - .3 * f) * (1 - .6 * MOOD.k); } FLASH = Math.max(0, FLASH - dt * 3.2);
-  U.dk.value = MOOD.k; U.sp.value.set(H.x, H.z, 3.4); U.fl.value = FLASH * tune.kilat; U.ck.value = tune.awan * (A.fog ? .55 : 1); U.cw.value = t % 6000;
+  U.dk.value = MOOD.k; U.sp.value.set(alih(H.x, KAM.x), alih(H.z, KAM.z), 3.4); U.fl.value = FLASH * tune.kilat; U.ck.value = tune.awan * (A.fog ? .55 : 1); U.cw.value = t % 6000;
   { const w = WAVE, p = w.t / w.l; w.t += dt; if (p < 1) { V3.set(w.x, w.y, w.z).project(CAM); U.sh.value.set(V3.x * .5 + .5, V3.y * .5 + .5, .02 + .42 * Math.sqrt(p) * (.6 + .4 * w.s), .02 * w.s * (1 - p) * (1 - p)); } else U.sh.value.w = 0; }
   // Blows, cuts and shots carry light of their own
   for (const r of RING) if (r.soft && !r.lit) { r.lit = 1; lamp(r.x, .9, r.z + .4, r.c, 9 + r.r * 5, 4 + r.r * 1.8, .4); } if (H.arc > 0 && !(lastArc > 0 && lastArc <= H.arc)) { const a = (BARANG[state.gear.senjata] || {}).arc; lamp(H.x + H.right, 1.1, H.z + .6, '#ffffff', 7, 5, .22, { c: a ? new D3.Color(a[0] / 3, a[1] / 3, a[2] / 3) : lin('#ffe2b0') }); } lastArc = H.arc;

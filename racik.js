@@ -40,7 +40,7 @@ const racik = (() => {
     if (H.oli > 0) { H.oli -= dt; if (vr() < dt * 26) burst(H.x + H.right * (.5 + vr() * .5), .8 + vr(), H.z + .1, 1, vr() < .5 ? '#ffb040' : '#ff6a2a', .5, { g: -1.6, l: .5, s: 6 }); if (H.oli <= 0) say(H.x, 2.7, H.z, 'Minyaknya habis', '#ffc890'); }
     for (const f of FOES) if (f.bakar > 0 && f.hp > 0) { const n = Math.floor(f.bakar / .5); f.bakar -= dt; if (vr() < dt * 14) burst(f.x + (vr() - .5) * .8, .4 + vr() * KIND[f.k].h * .6, f.z + .1, 1, '#ff8a30', .6, { g: -2, l: .5, s: 7 }); if (Math.floor(f.bakar / .5) < n) damage(f, power() * tune.oli_bakar, f.x, f.z, 0, 2); }
     if ((cek += dt) < 1 || scene !== 'play' || state.fight || SERBU) return; cek = 0; if (state.kabarpohon) { state.kabarpohon = 0; save(); return banner('Pohon jurus berubah', `${state.jp} poin kembali. Buka Menu, lalu Jurus`); }
-    const L = RESEP.filter(tahu).length; if (L > (state.resep || 1)) { const r = RESEP.filter(tahu).find(r => !(state.resepnya || []).includes(r.k) && r.k !== 'ramuan'); if (r) { state.resepnya = [...(state.resepnya || []), r.k]; state.resep = 1 + state.resepnya.length; save(); banner(`Resep baru: ${BARANG[r.k].n}`, 'Buka Menu, lalu Racik'); sfx('quest'); } }
+    { const r = RESEP.find(r => tahu(r) && !(state.resepnya || []).includes(r.k) && !['ramuan', 'ramuanbiru'].includes(r.k)); /* those two are known from the first day */ if (r) { state.resepnya = [...(state.resepnya || []), r.k]; state.resep = 1 + state.resepnya.length; save(); banner(`Resep baru: ${BARANG[r.k].n}`, 'Buka Menu, lalu Racik'); sfx('quest'); } }
   }
   return { page, act, step, buat, bisa, meja, clear() { msg = ''; } };
 })();
