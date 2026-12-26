@@ -25,3 +25,17 @@ const layar = (() => {
   const jarak = dt => { const to = far ? tune.kamera_jauh : 1; now = now && dt ? now + (to - now) * (1 - Math.exp(-dt * 6)) : to; return now; }; $('km').onclick = kamera; sign();
   return { kamera, jarak, get jauh() { return far; }, measure, start, can, on, full, begin };
 })();
+// ---- no zooming by accident ---------------------------------------------------------------------------------------------
+// Safari on the iPhone does not heed user-scalable=no: quick taps, or a thumb on the stick and a finger on a button, blow the whole
+// page up. So the game takes its own touches for itself. Should the page be large all the same, fingers may shrink it again.
+(() => {
+  const V = window.visualViewport, D = document, besar = () => !!V && V.scale > 1.02, opt = { passive: false, capture: true }, MAIN = '#pad,.b,.k', META = D.querySelector('meta[name=viewport]'), isi = META && META.content, J = new Map(); let last = 0; // every finger by its number: where it came down, and whether it has moved
+  const gaya = D.createElement('style'); gaya.textContent = 'html.besar,html.besar *{touch-action:auto!important}'; D.head.append(gaya); const cegah = e => { if (e.cancelable) e.preventDefault(); };
+  D.addEventListener('touchstart', e => { for (const t of e.changedTouches) J.set(t.identifier, [t.clientX, t.clientY, 0]); if (besar()) return; const el = e.target; if (el.tagName === 'CANVAS' || el === D.body || el.closest && el.closest(MAIN) && !el.closest('#pw,#km')) cegah(e); }, opt); // these listen to pointers, not to clicks
+  D.addEventListener('touchmove', e => { for (const t of e.changedTouches) { const j = J.get(t.identifier); if (j && Math.hypot(t.clientX - j[0], t.clientY - j[1]) > 10) j[2] = 1; } if (e.touches.length > 1 && !besar()) cegah(e); }, opt);
+  D.addEventListener('touchend', e => { const now = performance.now(), dekat = now - last < 420, el = e.target; let geser = 0; for (const t of e.changedTouches) { geser |= (J.get(t.identifier) || [0, 0, 1])[2]; J.delete(t.identifier); } last = now; if (!dekat || geser || besar() || e.defaultPrevented || !el.closest || el.closest('input,textarea,select,' + MAIN)) return; if (!e.cancelable) return; e.preventDefault(); el.click(); }, opt); // the second of two quick taps is a click like the first
+  D.addEventListener('touchcancel', e => { for (const t of e.changedTouches) J.delete(t.identifier); }, opt);
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend']) D.addEventListener(n, e => { if (!besar()) cegah(e); }, opt); D.addEventListener('dblclick', cegah, opt);
+  function lihat() { const b = besar(); if (b === D.documentElement.classList.contains('besar')) return; D.documentElement.classList.toggle('besar', b); if (!b || !META) return; META.content = isi + ',minimum-scale=1'; setTimeout(() => { META.content = isi; }, 60); } // writing the scale anew asks the browser to go back to it
+  if (V) V.addEventListener('resize', lihat); lihat();
+})();
