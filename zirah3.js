@@ -22,7 +22,7 @@ const helmKe = (n, v = Math.round(HELM.v)) => SHEETS[badan()]['helm_' + (n.start
 function helmDraw(n, y, ground) { // his head is a picture of its own on every quiet pose
   const at = zirah3() && leher()[n]; apiDraw(n, at, y); let G = HELM.fig; if (!at) { if (G) G.hide(); return; } if (!G) { G = HELM.fig = new Figure(SC, SH[badan()]); G.mx = HERO.mx; G.u = HERO.u; }
   if (G.m.map !== HERO.m.map) { G.m.map = G.m.emissiveMap = G.c.material.map = HERO.m.map; G.m.needsUpdate = G.c.material.needsUpdate = true; } G.w = HERO.w; G.h = HERO.h; G.m.emissive.copy(HERO.m.emissive); G.m.emissiveIntensity = HERO.m.emissiveIntensity;
-  const [a, b, w, h, px, py] = helmKe(n); G.b = { k: [a, b, w, h, px - at[0], py - at[1]] }; G.show('k', H.x, y, H.z + .012, H.right < 0, ground); G.o.visible = false;
+  const [a, b, w, h, px, py] = helmKe(n); G.b = { k: [a, b, w, h, px - at[0], py - at[1]] }; G.show('k', H.x, y, H.z + .012, H.right < 0 !== !!kidal(n), ground); G.o.visible = false;
 }
 // ---- the embers of the great armour: light in the gaps of the plates, flames around his outline, and Kiru's shape behind him ---------------
 const API_V = 'varying vec2 p;varying float t;void main(){p=uv;vec3 f=modelMatrix[3].xyz;vec4 m=viewMatrix*vec4(f,1.);m.xy+=position.xy;t=position.y;gl_Position=projectionMatrix*m;vec4 s=projectionMatrix*viewMatrix*vec4(f+vec3(0.,position.y,.12),1.);gl_Position.z=s.z/s.w*gl_Position.w;}';

@@ -8,12 +8,35 @@ const kameraKe = (x, y, z, d, v = 2, s = 1) => { Object.assign(KAM.a, { x, y, z,
 const redam = (v, s = .4) => { if (audio && audio.bus) { const g = audio.bus.lagu.gain, t = audio.ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, s); } }; // the music steps back
 const bobot = () => KAM.k * KAM.k * (3 - 2 * KAM.k), alih = (a, b) => a + (b - a) * bobot();
 function kameraFilm(dt, J, wide) { // after the camera of the game has been placed
-  KAM.k = KAM.to > KAM.k ? Math.min(1, KAM.k + dt / tune.film_masuk) : Math.max(0, KAM.k - dt / tune.film_keluar); if (!KAM.k) return;
+  kameraFilm.J = J; bicara(dt);   KAM.k = KAM.to > KAM.k ? Math.min(1, KAM.k + dt / (KAM.obrol ? tune.bicara_masuk : tune.film_masuk)) : Math.max(0, KAM.k - dt / (KAM.obrol ? tune.bicara_keluar * (state.fight || state.bossOn ? .5 : 1) : tune.film_keluar)); if (!KAM.k) return;
   const q = 1 - Math.exp(-dt * KAM.v); for (const n of ['x', 'y', 'z', 'd', 's']) KAM[n] += (KAM.a[n] - KAM[n]) * q;
   const P = CAM.position, d = KAM.d * J, sh = shake * tune.shake * (1 - bobot() + KAM.d); P.set(alih(look.x, KAM.x), alih(OFF.y * J, KAM.y + OFF.y * d * KAM.s), alih(look.z + OFF.z * J, KAM.z + OFF.z * d)); P.x += (vr() - .5) * sh * 2; P.y += (vr() - .5) * sh * 2; CAM.lookAt(alih(look.x, KAM.x), alih(.5, KAM.y), alih(look.z + (wide ? 0 : 1.3), KAM.z));
 }
+// ---- every talk: the camera comes to the one who speaks -------------------------------------------------------------
+let TEMU = null, CAKAP = null; // the place he used last; the line the camera is looking at
+const TUBUH = { 'Pohon Tua': [.24, 1.1], 'Raja Gerhana': [.34, 1.3], 'Tungku Tua': [.4, 1] }; // the great ones need room: farther, higher
+function dimana(w) { // where the one who speaks stands, when he can be seen
+  if (w === HERO_) return H; let p = w === KIRU_ ? state.f.kiru && !PET.masuk && PET : w === KEMBAR_ ? KEMBAR : w === TREE_ ? state.area === 'padang' && { x: 8.6, z: -1.2 } : w === KING_ || w === TUNGKU_ ? FOES.find(f => KIND[f.k].boss && !f.dead) : PEOPLE.find(q => q.k === (w === LARAS_ ? 'laras' : ORANG[w] || w.toLowerCase())) || KAWAN && KAWAN.k === w.toLowerCase() && KAWAN;
+  if (!p && TEMU) p = { x: TEMU[0], z: TEMU[1] }; return p && Math.hypot(p.x - H.x, p.z - H.z) < 7.5 ? p : null;
+}
+function bicara(dt) {
+  if (FILM) { if (CAKAP) { CAKAP = null; document.body.classList.remove('cakap', 'panjang'); } return; }
+  const s = scene === 'talk' && !TALE && SAY, L = s && s.lines, ada = s && L.some(l => l[0] && l[0] !== RUNE); // a sign or a hint is only read
+  if (!ada) { if (CAKAP) { CAKAP = null; document.body.classList.remove('cakap', 'panjang'); KAM.to = 0; redam(1, .7); } return; }
+  if (!CAKAP) { document.body.classList.add('cakap'); redam(.5, .5); } if (CAKAP && CAKAP.s === s && CAKAP.i === s.i) { KAM.a.d = Math.max(KAM.a.d - dt * .006, CAKAP.d - .06); return; } // it creeps closer while the line lasts
+  const baru = !CAKAP || CAKAP.s !== s, w = L[s.i][0], lawan = L.find(l => l[0] && l[0] !== HERO_ && l[0] !== RUNE && l[0] !== KIRU_), q = lawan && dimana(lawan[0]) || state.f.kiru && L.some(l => l[0] === KIRU_) && dimana(KIRU_) || H; if (baru) { document.body.classList.toggle('panjang', L.length > 2); if (Math.abs(q.x - H.x) > .3 && !H.act) H.right = q.x > H.x ? 1 : -1; }
+  const p = w && dimana(w) || (w ? q : null), o = p === H || !p ? q : H, u = p ? .64 : .5, a = p || H, [jauh, tinggi] = TUBUH[w] || TUBUH[lawan && lawan[0]] || [0, 0], d = Math.min(1, (L.length < 2 ? .72 : tune.bicara_dekat) + Math.max(0, Math.abs(a.x - o.x) - 1.6) * .07 + Math.abs(a.z - o.z) * .03 + jauh);
+  // The words and the face take the bottom of the screen: the figures are set in the middle of what is left
+  const S = innerHeight, kotak = 66 + 27 * (Math.ceil(L[s.i][1].length * 9.6 / (Math.min(680, innerWidth - 28) - 60)) + (w ? 1 : 0)) + (w ? 105 : 0), naik = Math.max(0, Math.min(.34, (kotak + 22 - S * .04) / 2 / S)), J = kameraFilm.J || 1, D = Math.hypot(OFF.y, OFF.z), lihat = 2 * D * J * d * Math.tan(CAM.fov * Math.PI / 360);
+  KAM.obrol = KAM.to = 1; kameraKe(a.x * u + o.x * (1 - u), .9 + tinggi, a.z * u + o.z * (1 - u) + naik * lihat * D / OFF.y, d, 1.7); CAKAP = { s, i: s.i, d };
+}
+function minggir(p) { // a neighbour who stands before the ones who talk dissolves until they are done
+  const siapa = CAKAP && CAKAP.s.lines.some(l => l[0] && (l[0] === LARAS_ ? 'laras' : ORANG[l[0]] || l[0].toLowerCase()) === p.k), to = CAKAP && !siapa && p.z > Math.min(H.z, KAM.a.z) - .2 && Math.abs(p.x - KAM.a.x) < 3 ? 1 : 0; if (!to && !p.samar) return;
+  p.samar = Math.abs(to - (p.samar || 0)) < .03 ? to : (p.samar || 0) + (to - (p.samar || 0)) * .14; p.fig.u.value = p.samar; if (p.samar > .5) p.fig.c.visible = p.fig.o.visible = false;
+}
+function lewati() { if (FILM) { sfx('ui'); return tamat(1); } if (!CAKAP || !SAY) return; SAY.i = SAY.lines.length - 1; SAY.n = SAY.lines[SAY.i][1].length; lisan.diam(); next(); } // what the talk brings still comes
 function film(L, usai) {
-  FILM = { L, i: -1, t: 0, usai, ke: null, pose: null, pet: null }; for (const k in KEY) KEY[k] = 0; joy.x = joy.y = joy.far = 0; H.vx = H.vz = 0; H.act = null; HERE = null; $('e').hidden = true; document.body.classList.add('film'); KAM.to = 1; maju();
+  FILM = { L, i: -1, t: 0, usai, ke: null, pose: null, pet: null }; for (const k in KEY) KEY[k] = 0; joy.x = joy.y = joy.far = 0; H.vx = H.vz = 0; H.act = null; HERE = null; $('e').hidden = true; document.body.classList.add('film'); KAM.obrol = 0; KAM.to = 1; maju();
 }
 function maju() { if (!FILM) return; const s = FILM.L[++FILM.i]; FILM.t = 0; if (!s) return tamat(); scene = 'film'; if (s.in) s.in(); if (s.kata) talk(s.kata, maju); }
 function tamat(lompat = 0) { const f = FILM; if (!f) return; if (lompat && KAM.k > .5) KAM.k = .5; FILM = null; SAY = null; lisan.diam(); $('t').hidden = true; scene = 'play'; KAM.to = 0; MOOD.hold = Math.min(MOOD.hold, .1); redam(1, .8); document.body.classList.remove('film'); f.usai(lompat); }
@@ -21,8 +44,8 @@ function filmStep(dt) {
   const f = FILM; if (!f) return; H.safe = Math.max(H.safe || 0, .5); const s = f.L[f.i], t0 = f.t; f.t += dt; if (s.tiap) s.tiap(Math.min(1, f.t / (s.l || 1)), f.t, dt); for (const [t, g] of s.saat || []) if (t0 < t && f.t >= t) g(); if (FILM === f && scene === 'film' && f.t >= s.l) maju();
 }
 const filmArah = () => { const q = FILM && FILM.ke; if (!q) return [0, 0]; const x = q[0] - H.x, z = q[1] - H.z, l = Math.hypot(x, z); if (l < .12) { FILM.ke = null; return [0, 0]; } return [x / l * .8, z / l * .8]; };
-$('lw').onclick = () => { if (FILM) { sfx('ui'); tamat(1); } };
-addEventListener('keydown', e => { if (!FILM) return; const k = e.key.toLowerCase(); if (k === 'escape') tamat(1); else if (scene === 'talk') return; if (k !== 'm') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+$('lw').onclick = lewati;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (CAKAP && k === 'escape') { e.stopImmediatePropagation(); return lewati(); } if (!FILM) return; if (k === 'escape') tamat(1); else if (scene === 'talk') return; if (k !== 'm') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 // ---- sounds of the scenes ------------------------------------------------------------------------------------------
 Object.assign(SFX, {
   degup: (t, o) => { for (const [a, v] of [[0, .5], [.24, .34]]) { voice(74, t + a, .26, 'sine', v, o, { slide: 44, a: .01 }); voice(148, t + a, .12, 'sine', v * .3, o, { slide: 90, a: .008 }); } },
@@ -40,7 +63,7 @@ function adeganKiru(usai) {
   const bawah = new D3.Mesh(tepi(new D3.SphereGeometry(.42, 14, 5, 0, 6.2832, 1.72, 1.42)), new D3.MeshLambertMaterial({ color: '#a9d6ff', emissive: '#2f7fd0', emissiveIntensity: .5, side: D3.DoubleSide })); bawah.scale.y = 1.3; bawah.position.set(X, .5, Z); bawah.visible = false; SC.add(bawah); sisa.push(bawah);
   const atur = dt => { dorong += (-goyang * 260 - dorong * 9) * dt; goyang += dorong * dt; E.rotation.z = goyang; kulit.material.emissiveIntensity = asal + terang + .25 * Math.sin(clock * 5); }, ketuk = k => () => { dorong += 1.5 * k; sfx('ketuk', { x: X, z: Z }); burst(X - .3, .6, Z + .4, 7, '#cfefff', 1.1, { l: .5, s: 4 }); lamp(X, .7, Z + .7, '#8fe6ff', 9, 5, .5); shake = Math.max(shake, .02); }, belah = i => () => { retakan[i].visible = true; dorong += (i % 2 ? -1 : 1) * (1.2 + i * .35); terang += .07; sfx('retak', { x: X, z: Z }); burst(X, .5 + i * .08, Z + .45, 8, '#d8fbff', 1.6 + i * .2, { l: .5, s: 4 }); lamp(X, .8, Z + .6, '#9df5ff', 8 + i * 5, 6, .45); shake = Math.max(shake, .02 + i * .012); };
   const P = PET, kiru = o => Object.assign(P, o); FILM_BERES = () => { for (const q of sisa) SC.remove(q); for (const g of retakan) E.remove(g); kulit.material.emissiveIntensity = asal; E.rotation.z = 0; };
-  const raih = () => { H.right = -1; H.back = 0; FILM.pose = 4; }; // the picture reaches to its left: turned round it reaches for the egg, with the shield behind
+  const raih = () => { H.right = 1; H.back = 0; FILM.pose = 4; };
   film([
     { l: 2.3, in() { redam(.1, .5); dim(.85, 99); FILM.ke = [15.75, 10.1]; kameraKe(16.4, .7, 10.6, .62, 1.6); }, saat: [[.7, () => sfx('degup')], [1.7, () => sfx('degup')]], tiap: (p, t, dt) => { atur(dt); terang = Math.max(0, Math.sin(t * 6.3)) * .5; if (vr() < dt * 2) lamp(X, .6, Z + .6, '#7fdcff', 5, 5, .7, { grow: 1 }); } },
     { kata: [['', 'Cangkangnya hangat. Ada yang bergerak di dalamnya.']], in() { raih(); kameraKe(16.6, .7, 10.5, .52, 1); }, tiap: (p, t, dt) => atur(dt) },
@@ -62,9 +85,5 @@ let FILM_BERES = null;
 const CONTOH = { kiru: () => { fresh(); state.f.met = 1; enter('padang', 14.6, 11); BAN = null; for (const f of FOES) f.fig.hide(); FOES = []; adeganKiru(() => { flag('kiru'); PET.happy = 1.4; later(1.6, () => pratonton(1)); }); } }[Q.get('adegan')];
 function pratonton(lagi) {
   if (!CONTOH) return 0; scene = 'title'; document.body.classList.add('idle'); $('m').hidden = false; $('p').textContent = ''; $('go').textContent = lagi ? 'Putar lagi' : 'Putar adegan'; $('go').disabled = false; $('bab').hidden = $('kode').hidden = true; $('new').hidden = false; $('new').textContent = 'Main gamenya'; $('new').onclick = () => { location.href = location.pathname; };
-  $('go').onclick = () => { layar.begin(); startAudio(); document.body.classList.remove('idle'); $('m').hidden = true; CONTOH(); }; pilihSuara(); return 1;
-}
-function pilihSuara() { // the owner compares voices here: a tap says one line in that voice
-  let d = $('suara3'); if (!d) { d = document.createElement('div'); d.id = 'suara3'; d.innerHTML = '<p>Suara Paladin, sentuh untuk mendengar</p>' + lisan.RAGAM.map((r, i) => `<button data-s="${i}">${i + 1}. ${r.n}</button>`).join(''); $('go').before(d); d.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; startAudio(); lisan.pilih(+b.dataset.s); tanda(+b.dataset.s); const L = ['Tidak apa-apa. Aku di sini.', 'lembut'], k = d.k = (d.k || 0) + 1; let n = 0; const ucapkan = () => { if (d.k !== k || scene !== 'title') return; if (!n) lisan.mulai(HERO_, L[0], L[1]); if (++n <= L[0].length) { lisan.lanjut(HERO_, n, L[0], L[1]); setTimeout(ucapkan, 34); } }; setTimeout(ucapkan, 150); }; }
-  const tanda = i => { for (const b of d.querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.s === i); }; tanda(lisan.RAGAM.findIndex(r => r.n === lisan.TOKOH.Paladin.n));
+  $('go').onclick = () => { layar.begin(); startAudio(); document.body.classList.remove('idle'); $('m').hidden = true; CONTOH(); }; return 1;
 }

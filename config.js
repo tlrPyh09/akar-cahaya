@@ -56,7 +56,7 @@ window.CONFIG = {
   // Touch: how wide grass and leaves part (paces), how much room a body needs (read when a land is built), leaves shaken loose
   sibak: v_(1.0, 0.2, 2, 0.05), badan: v_(0.4, 0.1, 0.9, 0.05), daun: v_(3, 0, 12, 1), celah: v_(0.4, 0, 1.2, 0.1),
   // Light: how far the world dims for a skill, how strong its light, its flash and the cloud shadows are
-  remang: v_(1, 0, 1.2, 0.05), sinar: v_(0.9, 0, 3, 0.1), kilat: v_(1, 0, 2, 0.1), film_masuk: v_(1.5, .2, 4, .1), film_keluar: v_(1.3, .2, 4, .1), lampu_naik: v_(14, 2, 60, 1), lampu_turun: v_(9, 2, 60, 1), awan: v_(0.8, 0, 1, 0.05),
+  remang: v_(1, 0, 1.2, 0.05), sinar: v_(0.9, 0, 3, 0.1), kilat: v_(1, 0, 2, 0.1), film_masuk: v_(1.5, .2, 4, .1), film_keluar: v_(1.3, .2, 4, .1), bicara_dekat: v_(.45, .3, 1, .02), bicara_masuk: v_(.9, .2, 3, .1), bicara_keluar: v_(.8, .2, 3, .1), lampu_naik: v_(14, 2, 60, 1), lampu_turun: v_(9, 2, 60, 1), awan: v_(0.8, 0, 1, 0.05),
   // Tutorial: seconds of rest between two cards
   arahan_jeda: v_(2.2, 0, 10, 0.2),
   // Foes: health, damage, speed, wind-up warning in seconds
