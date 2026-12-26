@@ -37,7 +37,10 @@ const lagu_ = (() => { // the parts written out: per step, what begins there
 // ---- the players: one deck for every tune in the air, so that one can fade while the next begins ---------------
 const DEK = []; let kini_ = null, INGAT_ = {}, SIAPKAN_ = [];
 function mainkan(k, masuk = 1.6, keluar = 1.4) { // move over to another tune; a land's tune goes on from where it was left
-  if (kini_ && kini_.k === k) return; const ac = audio.ac, t = ac.currentTime; if (kini_) { INGAT_[kini_.k] = kini_.i; kini_.g.gain.cancelScheduledValues(t); kini_.g.gain.setTargetAtTime(0, t, keluar / 3); kini_.mati = t + keluar * 1.6; } kini_ = null; if (!k) return;
+  const rek = !!k && rekaman.siap(k); if (kini_ && kini_.k === k && !(rek && kini_.S)) return; const ac = audio.ac, t = ac.currentTime; if (kini_) { if (kini_.S) INGAT_[kini_.k] = kini_.i; else INGAT_['r_' + kini_.k] = rekaman.letak(kini_); kini_.g.gain.cancelScheduledValues(t); kini_.g.gain.setTargetAtTime(0, t, keluar / 3); kini_.mati = t + keluar * 1.6; } kini_ = null; if (!k) return;
+  if (rek) { // the recording: a loop that never ends, or one fanfare
+    const g = ac.createGain(), L = LAGU[k], tegang = L.q > 2 || L.sekali || L.cepat, at = t + (tegang ? .05 : .15); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(tune.rekaman * (REKAM_[k][3] || 1) * (L.q > 2 ? tune.musik_tarung : 1), at + (tegang ? .12 : masuk)); g.connect(audio.bus.lagu); kini_ = { k, g, mati: 0, ...rekaman.putar(k, g, at, tegang ? 0 : INGAT_['r_' + k]) }; DEK.push(kini_); SIAPKAN_ = []; return;
+  }
   const S = lagu_(k), g = ac.createGain(), fight = S.L.q > 2 || S.L.sekali || S.L.cepat; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(S.L.cepat ? .85 : fight && !S.L.sekali ? tune.musik_tarung : .9, t + (fight ? .15 : masuk)); g.connect(audio.bus.lagu); const back = fight ? 0 : INGAT_[k] || 0; kini_ = { k, S, g, i: back - back % S.L.m, next: t + (fight ? .12 : .3), mati: 0 }; DEK.push(kini_);
   SIAPKAN_ = []; const has_ = new Set(), add = (i, n) => { const key = i + Math.round(n / 4) * 4; if (!has_.has(key)) { has_.add(key); SIAPKAN_.push([i, n]); } }; for (const p of ['A', 'B']) if (S[p]) { for (const c of S[p].ch) { if (S.L.petik) for (const n of c.up.slice(0, 5)) add(S.L.petik[0], n + 12 * (S.L.petik[0] === 'marimba')); if (S.L.riff) for (const n of S.L.riff[1]) if (n !== '.') { add(S.L.riff[0], c.bas + 12 + +n); add(S.L.riff[0], c.bas + 24 + +n); } for (const n of c.up.slice(0, 3)) add(S.L.pad[0], n); add('bas', c.bas); } for (const [n] of S[p].mel.values()) for (const v of [S.L.suara[0], S.L.suara[2], S.L.dobel]) if (v) add(v, n); }
 }
@@ -57,17 +60,18 @@ const genting_ = now => { // something is about to happen: a roar was heard, an 
   if (SAY && SAY.lines.some(l => l[0] === KEMBAR_ || l[0] === KING_ && !state.f.last)) return 1; if (TALE) return 0; if (audio.gawat > now) return 1;
   return FOES.some(f => KIND[f.k].boss && !f.on && !f.dead && Math.hypot(f.x - H.x, f.z - H.z) < tune.genting_dekat);
 };
+const laguBos = f => ({ laras: 'laras', kembar: 'laras', hampa: 'laras', gerhana: 'gerhana', tua: 'tua' }[f.k] || 'bos');
 function pilihLagu() { // which tune belongs to this moment
   if (scene === 'title') return 'judul'; const now = audio.ac.currentTime; if (genting_(now)) return 'genting'; if ((TALE || SAY) && duka_()) return 'sedih'; if (TALE) return 'judul'; if (scene === 'over') return null; if (audio.menang > audio.ac.currentTime) return 'menang'; const a = dekatnya(), api = ['kawah', 'kota', 'dasar', 'telaga'].includes(a);
-  if (state.bossOn) { const f = FOES.find(o => o.on && !o.dead && KIND[o.k].boss); if (f) return { laras: 'laras', kembar: 'laras', hampa: 'laras', gerhana: 'gerhana', tua: 'tua' }[f.k] || 'bos'; } if (TUA) return 'tua'; if (state.fight > 0 || SERBU && scene === 'play') { audio.tarung = audio.ac.currentTime; return api ? 'bara' : 'tarung'; }
+  if (state.bossOn) { const f = FOES.find(o => o.on && !o.dead && KIND[o.k].boss); if (f) return laguBos(f); } if (TUA) return 'tua'; if (state.fight > 0 || SERBU && scene === 'play') { audio.tarung = audio.ac.currentTime; return api ? 'bara' : 'tarung'; }
   if (kini_ && ['tarung', 'bara'].includes(kini_.k) && audio.ac.currentTime - audio.tarung < 2.2) return kini_.k; // a short breath between two foes is no peace yet
   if (a === 'padang' && !A.sela) { const [x, z] = FIRE.padang, d = Math.hypot(H.x - x + 3, (H.z - z - 1.6) * .8); audio.dekat = d < (audio.dekat ? 11 : 8.5); return audio.dekat ? 'kampung' : 'padang'; } if (ING) return 'ingatan'; return { hutan: 'hutan', rawa: 'rawa', tebing: 'tebing', kawah: 'kawah', kota: 'kota', puncak: 'puncak', dasar: 'dasar', telaga: 'dasar', lembah: 'lembah', senja: cairDi(H.x, H.z) ? 'senja' : 'senjabeku' }[a] || 'padang';
 }
 function music() {
   if (!audio || audio.dead || !audio.bus || audio.ac.state !== 'running') return; const ac = audio.ac, now = ac.currentTime;
   try {
-    if (!muted) { const k = pilihLagu(); if (!kini_ || kini_.k !== k) mainkan(k, 2.2, k && LAGU[k].q > 2 ? .7 : 2.4); if (SIAPKAN_.length) { const [i, n] = SIAPKAN_.shift(); takar(i, n); } }
-    for (const D of DEK) { if (D.next < now - .4) D.next = now + .06; while (!muted && !D.habis && D.next < now + .24 && (!D.mati || D.next < D.mati)) langkahLagu(D); } for (let i = DEK.length; i--;) if (DEK[i].mati && now > DEK[i].mati + .6) { DEK[i].g.disconnect(); DEK.splice(i, 1); }
+    if (!muted) { const k = pilihLagu(); rekaman.dekati(k, now); if ((!kini_ || kini_.k !== k || kini_.S && rekaman.siap(k)) && !rekaman.tunggu(k, now)) mainkan(k, 2.2, k && LAGU[k].q > 2 ? .7 : 2.4); if (SIAPKAN_.length) { const [i, n] = SIAPKAN_.shift(); takar(i, n); } }
+    for (const D of DEK) { if (!D.S) { if (LAGU[D.k].q > 2) D.src.playbackRate.setTargetAtTime(desak() < 1 ? tune.rekam_desak : 1, now, .4); continue; } if (D.next < now - .4) D.next = now + .06; while (!muted && !D.habis && D.next < now + .24 && (!D.mati || D.next < D.mati)) langkahLagu(D); } for (let i = DEK.length; i--;) if (DEK[i].mati && now > DEK[i].mati + .6) { if (DEK[i].src) try { DEK[i].src.stop(); } catch (e) { /* over already */ } DEK[i].g.disconnect(); DEK.splice(i, 1); }
     suasana(now); if (SIMPAN_.size > 90) for (const k of SIMPAN_.keys()) { SIMPAN_.delete(k); if (SIMPAN_.size <= 80) break; }
   } catch (e) { audio.salah = (audio.salah || 0) + 1; audio.galat = e.message; if (audio.salah > 20) audio.dead = 1; }
 }

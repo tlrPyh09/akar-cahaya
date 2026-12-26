@@ -98,7 +98,7 @@ const guide = (() => {
     ['gulungan', 'Kamera', `${A_('Tombol di bawah peta mengganti', 'Tekan V untuk mengganti')} pandangan normal dan jauh. Pandangan jauh memperlihatkan lebih banyak wilayah.`],
     ['menu', 'Pengaturan', `Di Menu, Pengaturan: volume musik, efek, dan suasana, kamera, grafik (pilih Rendah kalau permainannya tersendat), petunjuk${A_(', dan letak, ukuran, serta kejelasan setiap tombol di layar', '')}.`],
     ['api', 'Api unggun', 'Memulihkan darah dan MP sampai penuh, menyimpan perjalanan, menjadi tempat meracik, dan memanggil monster kembali untuk berlatih.'],
-    ['suara', 'Pengisi suara', 'Suara tokoh dibuat dengan Piper dari rekaman CSTR VCTK (Universitas Edinburgh, lisensi CC BY 4.0), lalu diolah untuk game ini.'],
+    ['suara', 'Pengisi suara', 'Suara tokoh dan musik dibuat dengan ElevenLabs.'],
   ];
   const seenOn = id => { const s = STEP.find(q => q.id === id); return typeof s.at === 'function' ? 1 : box(s.at); };
   const page = () => `<div class="pd"><div class="pa"><button class="go" data-ulang>Tampilkan petunjuk dari awal</button><button class="q" data-petunjuk>${state.aj.off ? 'Nyalakan petunjuk saat bermain' : 'Matikan petunjuk saat bermain'}</button></div>${PAGE().map(([i, n, d, at]) => `<section><img class="pt" src="${ikon(i)}" alt=""><div><h3>${n}</h3><p>${d}</p>${at && seenOn(at) ? `<button class="q" data-letak="${at}">Tunjukkan letaknya</button>` : ''}</div></section>`).join('')}</div>`;

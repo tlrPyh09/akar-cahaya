@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Speaking: the first words of a line are really said, each by the voice of the one who speaks (tools/suara.py made them, assets/suara1.js to suara3.js hold them, one per chapter). The rest is read in silence. Kiru chirps.
+// Speaking: the first words of a line are really said, each by the voice of the one who speaks (ElevenLabs spoke them, tools/suara11.py cut them, assets/suara1.js to suara3.js hold them, one per chapter). The rest is read in silence. Kiru chirps.
 'use strict';
 const SUARA_ = {}; // "who|first words": the sound
 const lisan = (() => {
@@ -7,7 +7,7 @@ const lisan = (() => {
   const KUAT = { biasa: 1, lembut: .8, hangat: .95, tegang: 1.05, sedih: .8, seru: 1.2, tanya: 1, lirih: .65 };
   // The mood is read from the line: its marks first, then the face that goes with it (1 worried, 2 sad, 3 glad)
   const rasaDari = (t, m) => /^["(]?\.\.\./.test(t) ? 'lirih' : /!["']?$/.test(t) ? 'seru' : /\?["']?$/.test(t) ? 'tanya' : ['biasa', 'tegang', 'sedih', 'hangat'][m || 0], kicauDari = t => /!/.test(t) ? 'senang' : /\?/.test(t) ? 'tanya' : /\.\.\./.test(t) ? 'takut' : 'rindu';
-  function pembuka(t) { // the words that are said: whole phrases, about six words (the same rule as in tools/suara.py)
+  function pembuka(t) { // the words that are said: whole phrases, about six words (the same rule as in tools/paket11.py)
     let o = ''; const n = q => q.trim().split(/\s+/).length; for (const p of t.match(/[^.!?,;:]+[.!?,;:]*["']?/g) || []) { if (o && (n(o + p) > 6 || '.!?"'.includes(o.trimEnd().slice(-1)) && n(o) >= 2)) break; o += p; } return o.trim();
   }
   // A small creature: glides of a clear tone, each [from, by way of, to, seconds, rest after]
