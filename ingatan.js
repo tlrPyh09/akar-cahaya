@@ -7,7 +7,7 @@ LORE.dasar = ['Kepada siapa pun yang turun: jangan bicara keras-keras. Mereka se
 FIND.dasar = ['sepatubara', 'salep', 'cincinnama']; FIRE.dasar = [-28.6, 11.6]; THINGS.dasar = []; LIANG.dasar = [[-7.6, -4.7]];
 Object.assign(BARANG, {
   sepatubara: { k: 'aksesori', n: 'Sepatu Bara', d: () => 'Solnya tidak pernah dingin. Rasanya seperti berjalan pulang.', speed: () => tune.sepatubara_speed, lahar: () => tune.sepatubara_lahar },
-  cincinnama: { k: 'aksesori', n: 'Cincin Nama', d: () => 'Di dalamnya tertulis sebuah nama, terlalu kecil untuk dibaca. Seseorang pasti tahu.', atk: () => tune.cincinnama_atk, regen: () => tune.cincinnama_regen },
+  cincinnama: { k: 'aksesori', n: 'Cincin Nama', d: () => 'Di dalamnya tertulis sebuah nama, terlalu kecil untuk dibaca. Seseorang pasti tahu.', atk: () => tune.cincinnama_atk, regen: () => tune.cincinnama_regen, mpr: () => tune.cincinnama_mpr },
   sukuba: { k: 'misi', n: 'Pecahan Nama Ketiga', d: () => 'Satu suku kata: Ba. Ditemukan Kiru di tempat yang hanya muat untuk anak kecil.' },
 });
 Object.assign(BEATS, { dasar: [[13, 'Tangganya turun lebih lama dari yang kau kira. Di ujungnya terbuka sebuah gua yang begitu luas sampai langit-langitnya tidak terlihat.'], [13, 'Di sana, ratusan lentera melayang tanpa tali. Dari setiap lentera terdengar suara orang yang sedang bahagia.']] });

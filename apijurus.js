@@ -54,9 +54,9 @@ Object.assign(FINISH, {
 // ---- great swords ------------------------------------------------------------------------------------------------------------
 Object.assign(BARANG, {
   bbarang: { k: 'senjata', besar: 1, n: 'Arang Retak', d: () => 'Sebatang arang sepanjang badan. Di dalam retakannya, apinya belum pernah padam.', atk: () => tune.bbarang_atk, blade: [18, .55, .5], arc: [2.6, 1, .3] },
-  bbkaca: { k: 'senjata', besar: 1, n: 'Kaca Gunung', d: () => 'Kaca vulkanik yang melengkung seperti taring. Ringan untuk ukurannya.', atk: () => tune.bbkaca_atk, dodge: () => tune.bbkaca_dodge, speed: () => tune.bbkaca_speed, blade: [262, .35, .5], arc: [1.9, .8, 1.9] },
+  bbkaca: { k: 'senjata', besar: 1, n: 'Kaca Gunung', d: () => 'Kaca vulkanik yang melengkung seperti taring. Ringan untuk ukurannya.', atk: () => tune.bbkaca_atk, mpk: () => tune.kaca_mpk, dodge: () => tune.bbkaca_dodge, speed: () => tune.bbkaca_speed, blade: [262, .35, .5], arc: [1.9, .8, 1.9] },
   bbsayap: { k: 'senjata', besar: 1, n: 'Sayap Abu', d: () => 'Gagangnya dua sayap yang terentang. Abu yang jatuh darinya masih hangat.', atk: () => tune.bbsayap_atk, wait: () => tune.bbsayap_wait, blade: [30, .12, .95], arc: [2.2, 1.7, 1.2] },
-  bbaraya: { k: 'senjata', besar: 1, n: 'Pedang Besar Baraya', d: () => 'Emas perunggu dengan tiga suku kata menyala di bilahnya. Ia menuangnya sendiri, untukmu.', atk: () => tune.bbaraya_atk, regen: () => tune.bbaraya_regen, wait: () => tune.bbaraya_wait, blade: [38, .85, 1.1], arc: [3.2, 1.9, .5] },
+  bbaraya: { k: 'senjata', besar: 1, n: 'Pedang Besar Baraya', d: () => 'Emas perunggu dengan tiga suku kata menyala di bilahnya. Ia menuangnya sendiri, untukmu.', atk: () => tune.bbaraya_atk, mpk: () => tune.bbaraya_mpk, regen: () => tune.bbaraya_regen, wait: () => tune.bbaraya_wait, blade: [38, .85, 1.1], arc: [3.2, 1.9, .5] },
 });
 // Penjaga Bara answers new skills with the old one that is closest
 const CERMIN = { kbtebas: 'cahaya', kbkilat: 'hantam', kbpusar: 'putar', kbbelah: 'akar', kbsurya: 'hakim', kbamarah: 'lolong', kbnama: 'akar' };

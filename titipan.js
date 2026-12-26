@@ -7,7 +7,7 @@ Object.assign(BARANG, {
   daun: { k: 'misi', n: 'Yang Hijau', d: () => 'Kiru menemukannya di padang. Nira sendiri tidak tahu namanya.' }, biji: { k: 'misi', n: 'Yang Keras', d: () => 'Kiru menemukannya di Hutan Kabut. Berbunyi kalau dikocok.' }, asin: { k: 'misi', n: 'Yang Asin', d: () => 'Kiru menemukannya di Rawa Spora, lalu bersin tiga kali.' },
   sup: { k: 'pakai', n: 'Sup Seruni', d: () => `Selama ${tune.sup_waktu} detik, jurus siap dua kali lebih cepat dan darah pulih ${pct(tune.sup_pulih)} tiap detik.`, use() { H.sup = tune.sup_waktu; burst(H.x, 1, H.z, 30, '#ffd98a', 2.6, { g: -2, l: 1 }); sfx('eat'); } },
   taringperak: { k: 'misi', n: 'Taring Perak', d: () => 'Dingin, dan lebih ringan dari dugaanmu. Bram bisa menempanya menjadi pedang.' },
-  pedangperak: { k: 'senjata', n: 'Pedang Perak', d: () => 'Tidak bersuara saat ditarik. Kadang, di malam sunyi, ia terasa berat.', atk: () => tune.pperak_atk, wait: () => tune.pperak_wait, blade: [212, .16, 1.22], arc: [1.5, 1.9, 2.7] },
+  pedangperak: { k: 'senjata', n: 'Pedang Perak', d: () => 'Tidak bersuara saat ditarik. Kadang, di malam sunyi, ia terasa berat.', atk: () => tune.pperak_atk, mpt: () => tune.perak_mpt, wait: () => tune.pperak_wait, blade: [212, .16, 1.22], arc: [1.5, 1.9, 2.7] },
 });
 THINGS.tebing.push(['mata0', -14.2, 11.6], ['mata1', 15.2, -1], ['mata2', 25.4, 9.6]);
 const pecahan = () => [0, 1, 2].filter(i => state.f['mata' + i]).length, laku3 = () => state.f.janji && state.f.resep && state.f.perak;

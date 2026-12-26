@@ -6,7 +6,7 @@ LORE.tebing = ['Menara ini tidak punya penjaga. Menara ini adalah penjaga. Ia me
 FIND.tebing = ['zmenara', 'selendang', 'cincinbara']; FIRE.tebing = [-21.8, 10]; THINGS.tebing = [['serpih0', -24.6, -2], ['serpih1', 9.4, 11.4], ['serpih2', 21, 11.6]];
 const NYANYI = ['Seorang ibu memanggil anaknya makan. Suaranya jelas, namanya tidak.', 'Dua orang bertaruh siapa lebih dulu sampai ke jembatan. Yang kalah tertawa paling keras.', 'Sepasang tangan kecil menggambar matahari di dinding menara. Di bawahnya tertulis: untuk Kakak.'];
 Object.assign(BARANG, {
-  pedangabu: { k: 'senjata', n: 'Pedang Ingatan', d: () => 'Ditempa dari sayap Ngengat Bara. Setiap goresannya nama seseorang.', atk: () => tune.pabu_atk, wait: () => tune.pabu_wait, blade: [16, .3, 1.12], arc: [2.5, 1.2, .7] },
+  pedangabu: { k: 'senjata', n: 'Pedang Ingatan', d: () => 'Ditempa dari sayap Ngengat Bara. Setiap goresannya nama seseorang.', atk: () => tune.pabu_atk, mpk: () => tune.ingatan_mpk, wait: () => tune.pabu_wait, blade: [16, .3, 1.12], arc: [2.5, 1.2, .7] },
   zmenara: { k: 'zirah', n: 'Zirah Menara', d: () => 'Baja kelabu dari penjaga yang tidak pernah pulang. Berat, dan tidak mau roboh.', def: () => tune.menara_def, regen: () => tune.menara_regen, steel: [24, .1, .82], trim: [18, .62, .95], cloth: [4, .62, .72] },
   selendang: { k: 'aksesori', n: 'Selendang Abu', d: () => 'Dulu bendera menara. Ringan dan tidak pernah kotor.', def: () => tune.selendang_def, speed: () => tune.selendang_speed, cloth: [22, .2, .82] },
   cincinbara: { k: 'aksesori', n: 'Cincin Bara', d: () => 'Masih hangat. Pemiliknya belum lama pergi.', atk: () => tune.cincin_atk },

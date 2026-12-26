@@ -61,9 +61,9 @@ const defence = () => (worn('def') + state.up.zirah * tune.tempa_def + state.up.
 const petPower = () => tune.pet_dmg * [1, tune.teen_power, tune.adult_power * (state.w === 'taring' ? 1 : tune.wujud_lain)][stage()] * (1 + state.st.ikat * tune.bond_point + lvPower() + worn('pet')) * (H.roar > 0 ? 1 + tune.roar_power : 1);
 function gain(n) {
   if (state.lv >= tune.level_cap) return; state.xp += Math.round(n); let up = 0; while (state.lv < tune.level_cap && state.xp >= needs(state.lv)) { state.xp -= needs(state.lv); state.lv++; state.sp += tune.status_points; state.jp++; up++; } if (state.lv >= tune.level_cap) state.xp = 0; if (!up) return; finish('naik');
-  H.hp = Math.min(maxHp(), H.hp + maxHp() * .5); isiMp(maxMp() * .5); sfx('level'); ringAt(H.x, H.z, 3, .9, '#ffe27a').soft = 1; burst(H.x, .6, H.z, 60, '#ffe27a', 4.2, { l: 1.1, g: 1, up: 2.6 }); H.shine = .8; const l = state.lv; later(BAN && BAN.t < 2 ? 2.4 - BAN.t : .05, () => banner(`Naik ke level ${l}`, 'Buka Menu untuk memakai poinmu')); save();
+  H.hp = Math.min(maxHp(), H.hp + maxHp() * .5); sfx('level'); ringAt(H.x, H.z, 3, .9, '#ffe27a').soft = 1; burst(H.x, .6, H.z, 60, '#ffe27a', 4.2, { l: 1.1, g: 1, up: 2.6 }); H.shine = .8; const l = state.lv; later(BAN && BAN.t < 2 ? 2.4 - BAN.t : .05, () => banner(`Naik ke level ${l}`, 'Buka Menu untuk memakai poinmu')); save();
 }
-function raise(k) { if (state.sp < 1) return false; state.sp--; state.st[k]++; if (k === 'vital') H.hp = Math.min(maxHp(), H.hp + tune.hp_point); if (k === 'jiwa') isiMp(tune.mp_point); save(); sfx('pick'); return true; }
+function raise(k) { if (state.sp < 1) return false; state.sp--; state.st[k]++; if (k === 'vital') H.hp = Math.min(maxHp(), H.hp + tune.hp_point); save(); sfx('pick'); return true; }
 function unlearn() { // every point back, free of charge
   state.sp += Object.values(state.st).reduce((a, b) => a + b, 0); for (const k in state.st) state.st[k] = 0; state.jp += habis(state); for (const k in state.know) for (let t = 2; t <= pangkat(k); t++) state.sari += sariJ(k, t); state.know = { [dasarJ()]: 1 }; state.slot = [dasarJ(), null, null]; H.cd = {}; H.hp = Math.min(H.hp, maxHp()); H.mp = Math.min(H.mp, maxMp()); ZONA = []; PET.giant = 0; save(); sfx('fuse');
 }
