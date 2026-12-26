@@ -116,7 +116,7 @@ window.CONFIG = {
   pbaraya_atk: v_(1.05, 0, 3, 0.01), pbaraya_wait: v_(0.9, 0.2, 1, 0.01), zbaraya_def: v_(98, 0, 300, 1), zbaraya_regen: v_(1.8, 0, 20, 0.1), zbaraya_lahar: v_(0.6, 0, 0.8, 0.05), zbaraya_atk: v_(0.1, 0, 1, 0.01), sepatubara_speed: v_(0.08, 0, 0.6, 0.01), sepatubara_lahar: v_(0.4, 0, 0.8, 0.05), cincinnama_atk: v_(0.09, 0, 1, 0.01), cincinnama_regen: v_(1.6, 0, 20, 0.1),
   attackers: v_(3, 1, 8, 1), shake: v_(1, 0, 2, 0.1),
   // Ksatria Bara, the second job: shares of the Paladin's values, the heat (0 to 100), the heavy blow, the parry
-  helm_buka: v_(3, 0, 20, 0.5), helm_laju: v_(0.34, 0.1, 2, 0.02), tank_getar: v_(0.035, 0, 0.3, 0.005), tank_roh: v_(0.55, 0, 2, 0.05),
+  helm_buka: v_(3, 0, 20, 0.5), helm_laju: v_(0.34, 0.1, 2, 0.02), suara_tokoh: v_(0.8, 0, 2, 0.05), musik_tarung: v_(1.1, 0, 1.5, 0.05), genting_dekat: v_(12, 0, 40, 1), diam3: v_(0.91, 0.6, 1.3, 0.01), jalan3: v_(0.88, 0.6, 1.3, 0.01), lari3: v_(0.93, 0.6, 1.3, 0.01), kepala3: v_(1.14, 0.8, 1.6, 0.02), tank_getar: v_(0.035, 0, 0.3, 0.005), tank_roh: v_(0.55, 0, 2, 0.05),
   kb_hp: v_(0.85, 0.3, 2, 0.05), kb_def: v_(0.7, 0, 2, 0.05), kb_atk: v_(1.15, 0.3, 3, 0.05), kb_cepat: v_(1, 0.5, 2, 0.05), kb_jangkau: v_(0.5, 0, 3, 0.05), kb_lari: v_(0.08, 0, 1, 0.01), kb_hindar: v_(0.8, 0.2, 2, 0.05),
   bara_panas: v_(40, 1, 99, 1), bara_nyala: v_(80, 2, 100, 1), hangat_atk: v_(0.04, 0, 2, 0.01), panas_atk: v_(0.15, 0, 2, 0.01), nyala_atk: v_(0.3, 0, 3, 0.01), panas_cepat: v_(0.1, 0, 1, 0.01), panas_luka: v_(0.2, 0, 2, 0.05), nyala_darah: v_(0.012, 0, 0.2, 0.002),
   bara_kena: v_(7, 0, 50, 1), bara_lagi: v_(2, 0, 50, 1), bara_sabar: v_(2.5, 0, 20, 0.1), bara_turun: v_(9, 0, 100, 1),

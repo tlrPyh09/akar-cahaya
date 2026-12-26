@@ -18,11 +18,12 @@ function tankStep(dt) { // the great armour: steam when cold, glowing gaps when 
   const k = Math.floor((H.ph || 0) * 3 / 6); if (H.ph && k !== HELM.kaki && !H.act) { pukulKaki(); } HELM.kaki = k;
 }
 function pukulKaki() { sfx('kaki_berat'); shake = Math.max(shake, tune.tank_getar * (H.run ? 1.7 : 1)); burst(H.x + H.right * .15, .06 + H.y, H.z + .12, H.run ? 5 : 3, '#a89878', .9, { up: .9, l: .4, s: 5 }); }
+const besar3 = n => ksatria() || !zirah3() ? 1 : n.includes('_jalan') ? tune.jalan3 : n.includes('_lari') ? tune.lari3 : /diam|jurus|kegiatan(0|1|3|8|9|10|12)$/.test(n) ? tune.diam3 : 1; // his pictures come from sheets of different size: this brings them to one height, that of the people around him
 const helmKe = (n, v = Math.round(HELM.v)) => SHEETS[badan()]['helm_' + (n.startsWith('b') ? 'belakang' : 'depan') + (n.includes('lari') ? '_lari' : '_jalan') + v];
 function helmDraw(n, y, ground) { // his head is a picture of its own on every quiet pose
-  const at = zirah3() && leher()[n]; apiDraw(n, at, y); let G = HELM.fig; if (!at) { if (G) G.hide(); return; } if (!G) { G = HELM.fig = new Figure(SC, SH[badan()]); G.mx = HERO.mx; G.u = HERO.u; }
+  const at = zirah3() && leher()[n]; apiDraw(n, at, y); let G = HELM.fig; if (!at) { if (G) G.hide(); return; } if (!G) { G = HELM.fig = new Figure(SC, SH[badan()]); G.mx = HERO.mx; G.u = HERO.u; G.naik.value = .08; } // the head lies before the neck, however tall the spear makes his picture
   if (G.m.map !== HERO.m.map) { G.m.map = G.m.emissiveMap = G.c.material.map = HERO.m.map; G.m.needsUpdate = G.c.material.needsUpdate = true; } G.w = HERO.w; G.h = HERO.h; G.m.emissive.copy(HERO.m.emissive); G.m.emissiveIntensity = HERO.m.emissiveIntensity;
-  const [a, b, w, h, px, py] = helmKe(n); G.b = { k: [a, b, w, h, px - at[0], py - at[1]] }; G.show('k', H.x, y, H.z + .012, H.right < 0 !== !!kidal(n), ground); G.o.visible = false;
+  const [a, b, w, h, px, py] = helmKe(n); const K = ksatria() ? 1 : tune.kepala3; G.big = HERO.big * K; G.b = { k: [a, b, w, h, px - at[0] / K, py - at[1] / K] }; G.show('k', H.x, y, H.z + .012, H.right < 0 !== !!kidal(n), ground); G.o.visible = false;
 }
 // ---- the embers of the great armour: light in the gaps of the plates, flames around his outline, and Kiru's shape behind him ---------------
 const API_V = 'varying vec2 p;varying float t;void main(){p=uv;vec3 f=modelMatrix[3].xyz;vec4 m=viewMatrix*vec4(f,1.);m.xy+=position.xy;t=position.y;gl_Position=projectionMatrix*m;vec4 s=projectionMatrix*viewMatrix*vec4(f+vec3(0.,position.y,.12),1.);gl_Position.z=s.z/s.w*gl_Position.w;}';

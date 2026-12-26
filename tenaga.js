@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Two kinds of strength. MP (blue) pays for every skill. Nothing gives it back but the blue potion and gear that says so (mpk, mpt, mpr): no fire, no rest, no level, no reload.
+// Two kinds of strength. MP (blue) pays for every skill. A rest at a fire fills it; on the road only the blue potion and gear that says so (mpk, mpt, mpr) give it back: no level, no reload.
 // SP (yellow, H.g) pays for rolling, guarding, the heavy blow, the blow from the air and running in a fight; it comes back by itself.
 'use strict';
 Object.assign(STATUS, { jiwa: { n: 'Jiwa', d: 'MP maksimal' } });
@@ -29,8 +29,8 @@ function tenagaStep(dt, jaga) {
 function segar() { H.g = tune.guard_max; H.lelah = 0; }
 // ---- the blue potion ---------------------------------------------------------------------------------------------------
 BARANG.ramuanbiru = { k: 'pakai', n: 'Ramuan Biru', d: () => `Memulihkan ${pct(tune.rb_pulih)} MP. Setelah diminum, tunggu ${tune.rb_jeda} detik.`, use() { if (H.rb > 0) return `Tunggu ${Math.ceil(H.rb)} detik lagi`; if (H.mp >= maxMp()) return 'MP-mu masih penuh'; H.rb = tune.rb_jeda; isiMp(maxMp() * tune.rb_pulih); burst(H.x, 1, H.z, 26, '#7ab0ff', 2.6, { g: -2, l: .9 }); sfx('eat'); } };
-RESEP.splice(1, 0, { k: 'ramuanbiru', j: 1, b: [['duri', 3]], buka: () => 1, dari: '' }); // known from the first fire, from a shell that falls in every land: whoever runs dry always has a way back
-function minumBiru() { // its own button, always there: the bar has no other source for most of the journey
+RESEP.splice(1, 0, { k: 'ramuanbiru', j: 1, b: [['duri', 3]], buka: () => 1, dari: '' }); // known from the first fire, from a shell that falls in every land
+function minumBiru() { // its own button, always there
   if (UJI || scene !== 'play' || H.act === 'down') return; const no = count('ramuanbiru') ? useItem('ramuanbiru') : 'Ramuan Biru habis, racik di api unggun'; if (no) say(H.x, 2.7, H.z, no, '#bcd2ff'); else laku('minum');
 }
 LOOT.splice(1, 0, ['ramuanbiru', .3]);
