@@ -3,7 +3,7 @@
 'use strict';
 const kendali = (() => {
   // P: { a: how clear, g: size of all, k: { id: { s: side it hangs on, x and y of its middle in button units, z: its own size } } }; null is the drawn arrangement
-  const KEEP = 'akar-cahaya-tombol', NAMA = { pad: 'Roda gerak', s: 'Serang', g: 'Tangkis atau Tepis', d: 'Menghindar', j: 'Lompat', k1: 'Jurus 1', k2: 'Jurus 2', k3: 'Jurus 3', pt: 'Ramuan', bk: 'Barang cepat', e: 'Bicara' }, IDS = Object.keys(NAMA), num = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d;
+  const KEEP = 'akar-cahaya-tombol', NAMA = { pad: 'Roda gerak', s: 'Serang', g: 'Tangkis atau Tepis', d: 'Menghindar', j: 'Lompat', k1: 'Jurus 1', k2: 'Jurus 2', k3: 'Jurus 3', pt: 'Ramuan', mb: 'Ramuan Biru', bk: 'Barang cepat', e: 'Bicara' }, IDS = Object.keys(NAMA), num = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d;
   const ruler = document.createElement('i'); ruler.style.cssText = 'position:fixed;visibility:hidden;width:calc(var(--c)*100);height:0'; document.body.append(ruler);
   const unit = () => ruler.getBoundingClientRect().width / 100 || 1, coarse = matchMedia('(pointer:coarse)'); let P = null, on = false, pick = null, drag = null, dasar = null, own = 0, tekan = null, shut = -999;
   const sah = q => { if (!q || typeof q !== 'object') return null; const k = {}; for (const id of IDS) { const v = (q.k || {})[id]; if (v && typeof v === 'object') k[id] = { s: v.s === 'l' ? 'l' : 'r', x: num(v.x, 0, 2000, 60), y: num(v.y, 0, 3000, 60), z: num(v.z, .6, 1.6, 1) }; } return { a: num(q.a, .3, 1, .86), g: num(q.g, .7, 1.4, 1), k }; };

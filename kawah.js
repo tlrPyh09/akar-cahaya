@@ -12,6 +12,7 @@ LANDS.kawah = {
   paths: [[[-40, 5], [-27, 5], [-17.5, 5], [-14.2, 5.4], [-11, 5], [-4, 4.6], [4, 5], [11.6, 5]], [[-4, 4.6], [-5.6, 7], [-6.4, 9.6]], [[-1, 4.7], [.6, 2], [1.2, -1]], [[4, 5], [4.6, 7.6], [4.6, 10]], [[20.9, 4.4], [25, 5], [40, 5]], [[-24.5, 5], [-24.4, 8.6]]],
   exits: [{ s: -1, z: 5, to: 'tebing', at: [26.2, 5] }, { s: 1, z: 5, to: 'kota', at: [-28.2, 5], when: () => state.f.bibir }], start: [-27.4, 5.3], shut: (x, z) => !state.f.bibir && x > (state.f.nama1 ? 28.9 : 27.6) && Math.abs(z - 5) < 3.6 || x > 9.6 && x < 21.2 && landas() < 3 && Math.abs(x - kaliX(LANDS.kawah.stream2, z)) < 4.7,
   titian: [[[-17.3, 5], [-14.2, 5.5], [-11.1, 5]], [[11.5, 5], [13.9, 7.3], [16.4, 5.1], [18.6, 2.7], [21.2, 4.4]]],
+  seberang: x => landas() < 3 && x > 15, // beyond the second river, which nobody crosses yet: no errand points there
   titi(x, z) { for (const L of this.titian) for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); if (Math.hypot(x - a - u * t, z - b - v * t) < .78) return true; } return false; },
   tinggi: [[-14.2, 5.5, 1], [13.9, 7.3, 1.05], [18.6, 2.7, 1.05]], // stones in the rivers that stay dry
   retak: [{ x: -6.4, z: 10, rx: 4.3, rz: 3.2, aman: [[-9.4, 9.3, .85], [-3.6, 10.8, .85], [-7.2, 12.3, .75]] }, { x: 1.2, z: -1.5, rx: 4.5, rz: 3.1, aman: [[-1.9, -1, .85], [4.3, -2.2, .85], [2.6, .6, .7]] }, { x: 4.6, z: 10.4, rx: 3.9, rz: 3.3, aman: [[1.8, 11, .8], [7.4, 9.7, .85], [5.6, 12.8, .7]] }],

@@ -31,14 +31,14 @@ class Figure { // one drawn figure: faces the lens, takes sun and lamp light, th
 const QUAD = 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 class Lens {
   constructor(R) { this.R = R; this.q = new D3.Mesh(new D3.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.s = new D3.Scene(); this.s.add(this.q); this.c = new D3.Camera(); const M = (f, u) => new D3.ShaderMaterial({ vertexShader: QUAD, fragmentShader: 'varying vec2 v;\n' + f, uniforms: u, depthTest: false, depthWrite: false }), V = v => ({ value: v });
-    this.copy = M('uniform sampler2D t;uniform vec2 p;uniform float k;void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)<1.?-1.:1.);c+=min(texture2D(t,v+o*p),vec4(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=k>0.?vec4(c.rgb*smoothstep(k,k+.9,l),1.):c;}', { t: V(null), p: V(new D3.Vector2()), k: V(0) });
+    this.copy = M('uniform sampler2D t;uniform vec2 p;uniform float k;void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)<1.?-1.:1.);c+=min(max(texture2D(t,v+o*p),vec4(0.)),vec4(6.));}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=k>0.?vec4(c.rgb*smoothstep(k,k+.9,l),1.):c;}', { t: V(null), p: V(new D3.Vector2()), k: V(0) });
     const RATA = `uniform float n,f,fo,tj;uniform mat4 iv;float jauh(float r){float d=r*2.-1.;return 2.*n*f/(f+n-d*(f-n))-fo;}
 float lantai(vec2 u){vec4 a=iv*vec4(u*2.-1.,-1.,1.),b=iv*vec4(u*2.-1.,1.,1.);float p=a.y/a.w,q=b.y/b.w;return q>=p-.001?f:min(f,n+(f-n)*-p/(q-p))-fo;}
 float satu(float k){return max(smoothstep(3.4,13.,k),smoothstep(3.1,8.,-k));}
 float buram(vec2 u,float r){return clamp(max(min(satu(lantai(u)),satu(jauh(r))),smoothstep(.30,.0,u.y)*.55+smoothstep(.80,1.05,u.y)*.5),0.,1.)*tj;}
 `; // how blurred: by the ground at that height on the screen, so a thing and what stands around it always match; what is as near as the hero stays sharp
     // what is blurred is gathered by how blurred it is, so a sharp figure leaves no smear beside itself
-    this.pilih = M('uniform sampler2D t,z;uniform vec2 p;' + RATA + 'void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++){vec2 o=v+vec2(i<2?-1.:1.,mod(float(i),2.)<1.?-1.:1.)*p;float w=buram(o,texture2D(z,o).r)+.004;c+=vec4(min(texture2D(t,o).rgb,vec3(6.))*w,w);}gl_FragColor=c*.25;}', { t: V(null), z: V(null), p: V(new D3.Vector2()), n: V(1), f: V(1), fo: V(20), tj: V(1), iv: V(new D3.Matrix4()) });
+    this.pilih = M('uniform sampler2D t,z;uniform vec2 p;' + RATA + 'void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++){vec2 o=v+vec2(i<2?-1.:1.,mod(float(i),2.)<1.?-1.:1.)*p;float w=buram(o,texture2D(z,o).r)+.004;c+=vec4(min(max(texture2D(t,o).rgb,vec3(0.)),vec3(6.))*w,w);}gl_FragColor=c*.25;}', { t: V(null), z: V(null), p: V(new D3.Vector2()), n: V(1), f: V(1), fo: V(20), tj: V(1), iv: V(new D3.Matrix4()) });
     this.blur = M('uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,v)*.2;float w=.2;for(int i=1;i<7;i++){float f=float(i),g=.2*exp(-f*f/14.);c+=(texture2D(t,v+d*f)+texture2D(t,v-d*f))*g;w+=2.*g;}gl_FragColor=c/w;}', { t: V(null), d: V(new D3.Vector2()) });
     this.mix = M(RATA + `uniform sampler2D t,b1,b2,g1,g2,z;uniform float tm,as;uniform vec2 pan;uniform vec3 hz,sf;uniform vec3 sn[6];uniform float kt,fg,dk,fl,ck,cw;uniform vec4 sh;uniform vec3 sp;
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -47,7 +47,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);} float ns(flo
 vec2 bend(){if(sh.w<=0.)return v;vec2 q=(v-sh.xy)*vec2(as,1.);float l=length(q)+.0001,b=(l-sh.z)*17.;return v-q/l*vec2(1./as,1.)*sh.w*exp(-b*b);}
 vec2 vv;
 #define v vv
-void main(){vv=bend();float d=dist(v),k=d-fo;vec3 c=texture2D(t,v).rgb;
+void main(){vv=bend();float d=dist(v),k=d-fo;vec3 c=max(texture2D(t,v).rgb,vec3(0.));
 #ifndef RINGAN
 float coc=buram(v,texture2D(z,v).r);vec4 q1=texture2D(b1,v),q2=texture2D(b2,v);vec3 s1=q1.rgb/max(q1.a,.001),s2=q2.rgb/max(q2.a,.001);c=mix(c,s1,smoothstep(.0,.45,coc));c=mix(c,s2,smoothstep(.4,1.,coc));
 #endif
@@ -74,7 +74,7 @@ c+=texture2D(g1,v).rgb*(.36+fl*.4)+texture2D(g2,v).rgb*(.46+fl*1.1+dk*.3);
 #endif
 vec2 q=(v-vec2(-.05,1.25))*vec2(as,1.);float a=atan(q.x,-q.y);float ry=0.;for(int i=0;i<6;i++){float d=(a-sn[i].x)/sn[i].y;ry+=exp(-d*d)*sn[i].z;}ry=min(ry,1.1)*(.8+.2*ns(a*46.+tm*.22))*smoothstep(2.3,.3,length(q));c+=sf*ry*.23*(1.-dk*.55);
 c*=.98;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.06);c+=vec3(-.01,.014,.03)*(1.-smoothstep(0.,.4,l));c*=mix(vec3(1.),vec3(1.05,1.,.9),smoothstep(.25,.8,l));
-vec2 e=(v-.5)*vec2(1.05,1.);c*=1.-smoothstep(.34,.86,length(e))*(.66+dk*.2);c=pow(max(c,0.),vec3(1./2.2));c+=(h(v*913.+tm)-.5)*.012;gl_FragColor=vec4(c,1.);}`, { t: V(null), b1: V(null), b2: V(null), g1: V(null), g2: V(null), z: V(null), n: V(1), f: V(1), fo: V(20), tj: V(1), tm: V(0), as: V(1.78), pan: V(new D3.Vector2()), hz: V(new D3.Vector3(.31, .275, .17)), sf: V(new D3.Vector3(1, .74, .42)), sn: V([...Array(6)].map(() => new D3.Vector3(0, .1, 0))), kt: V(0), fg: V(0), dk: V(0), fl: V(0), ck: V(0), cw: V(0), sh: V(new D3.Vector4(.5, .5, 0, 0)), sp: V(new D3.Vector3()), iv: V(new D3.Matrix4()) });
+vec2 e=(v-.5)*vec2(1.05,1.);c*=1.-smoothstep(.34,.86,length(e))*(.66+dk*.2);c=pow(max(c,0.),vec3(1./2.2));c+=(h(v*913.+mod(tm,60.))-.5)*.012;gl_FragColor=vec4(c,1.);}`, { t: V(null), b1: V(null), b2: V(null), g1: V(null), g2: V(null), z: V(null), n: V(1), f: V(1), fo: V(20), tj: V(1), tm: V(0), as: V(1.78), pan: V(new D3.Vector2()), hz: V(new D3.Vector3(.31, .275, .17)), sf: V(new D3.Vector3(1, .74, .42)), sn: V([...Array(6)].map(() => new D3.Vector3(0, .1, 0))), kt: V(0), fg: V(0), dk: V(0), fl: V(0), ck: V(0), cw: V(0), sh: V(new D3.Vector4(.5, .5, 0, 0)), sp: V(new D3.Vector3()), iv: V(new D3.Matrix4()) });
     this.ringan = this.mix.clone(); this.ringan.uniforms = this.mix.uniforms; this.ringan.defines = { RINGAN: 1 }; } // the light version: no lens blur, simpler clouds, mist and glow
   size(w, h) { for (const k in this.r || {}) this.r[k].dispose(); const T = (d, o = {}) => new D3.WebGLRenderTarget(Math.max(2, w / d | 0), Math.max(2, h / d | 0), Object.assign({ type: D3.HalfFloatType, minFilter: D3.LinearFilter, magFilter: D3.LinearFilter, depthBuffer: false }, o)); const z = new D3.DepthTexture(w, h); this.r = { main: T(1, { depthBuffer: true, depthTexture: z }), a: T(2), a2: T(2), b: T(4), b2: T(4), g: T(4), g2: T(4), e: T(8), e2: T(8) }; this.w = w; this.h = h; }
   go(m, to) { this.q.material = m; this.R.setRenderTarget(to); this.R.render(this.s, this.c); }

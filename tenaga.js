@@ -11,7 +11,7 @@ function isiMp(n) { const m = maxMp(); if (H.mp < m && n > 0) H.mp = Math.min(m,
 const mpAwal = s => s.mp === undefined ? maxMp() : Math.max(0, Math.min(maxMp(), +s.mp || 0)); // a new journey starts full; an old one goes on with what it had
 function bayarMp(id) { // pays for a skill; without enough of it nothing happens but a word and a blink of the bar
   if (cukupMp(id)) { if (!LAT) H.mp -= biayaMp(id); return 1; }
-  H.mpKurang = .5; if (!(H.kataMp > clock)) { H.kataMp = clock + 1.2; say(H.x, 2.7, H.z, 'MP kurang', '#9fc4ff'); sfx('block'); } return 0;
+  H.mpKurang = .5; if (!(H.kataMp > clock)) { H.kataMp = clock + 1.2; say(H.x, 2.7, H.z, count('ramuanbiru') ? 'MP kurang, minum Ramuan Biru' : 'MP kurang', '#9fc4ff'); sfx('block'); } return 0;
 }
 const lelah = () => H.lelah > 0 || H.g <= 0;
 function bayarSp(n) { // any breath left is enough for one more move, but whoever spends the last of it has to stand and pant
@@ -29,8 +29,11 @@ function tenagaStep(dt, jaga) {
 function segar() { H.g = tune.guard_max; H.lelah = 0; }
 // ---- the blue potion ---------------------------------------------------------------------------------------------------
 BARANG.ramuanbiru = { k: 'pakai', n: 'Ramuan Biru', d: () => `Memulihkan ${pct(tune.rb_pulih)} MP. Setelah diminum, tunggu ${tune.rb_jeda} detik.`, use() { if (H.rb > 0) return `Tunggu ${Math.ceil(H.rb)} detik lagi`; if (H.mp >= maxMp()) return 'MP-mu masih penuh'; H.rb = tune.rb_jeda; isiMp(maxMp() * tune.rb_pulih); burst(H.x, 1, H.z, 26, '#7ab0ff', 2.6, { g: -2, l: .9 }); sfx('eat'); } };
-RESEP.splice(1, 0, { k: 'ramuanbiru', j: 1, b: [['embun', 2], ['duri', 1]], buka: () => state.f.nira, dari: 'Berkenalan dengan Nira di Hutan Kabut' });
-CEPAT.unshift('ramuanbiru'); LOOT.splice(1, 0, ['ramuanbiru', .3]);
+RESEP.splice(1, 0, { k: 'ramuanbiru', j: 1, b: [['duri', 3]], buka: () => 1, dari: '' }); // known from the first fire, from a shell that falls in every land: whoever runs dry always has a way back
+function minumBiru() { // its own button, always there: the bar has no other source for most of the journey
+  if (UJI || scene !== 'play' || H.act === 'down') return; const no = count('ramuanbiru') ? useItem('ramuanbiru') : 'Ramuan Biru habis, racik di api unggun'; if (no) say(H.x, 2.7, H.z, no, '#bcd2ff'); else laku('minum');
+}
+LOOT.splice(1, 0, ['ramuanbiru', .3]);
 // ---- on the screen: the second and the third bar -------------------------------------------------------------------------
 function tenagaHud(frame, x, y, w, u) {
   const kedip = Math.sin(clock * 40) > 0; frame(x, y, w, 20 * u, H.mp / maxMp(), H.mpKurang > 0 && kedip ? '#dfeaff' : '#3f74e8');

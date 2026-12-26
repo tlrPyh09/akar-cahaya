@@ -43,6 +43,16 @@ const FINISH = {
   naik(x, z) { beam(x, z, 2.4, GOLD_, 1.4, 11); rune(x, z, 2.2, GOLD_, 1.6, { spin: .9 }); embers(x, z, 1.6, 40, GOLD_, 2); flash(.4); },
 };
 const TERDENGAR = {}, finish = (id, x = H.x, z = H.z) => { const n = 'j_' + id; if (SFX[n] && id !== 'hakim' && !(clock - TERDENGAR[n] < 1.1 && clock >= TERDENGAR[n])) { TERDENGAR[n] = clock; sfx(n); } if (FINISH[id]) FINISH[id](x, z); };
+// Three or four real lamps serve every light in the fight. A lamp stays with the light it has, and swells and fades: one that jumped to full
+// strength, or from one place to another, made the whole screen blink at every cut of the sword.
+const TEPI = new D3.Vector3();
+function aturLampu(L, dt) {
+  const n = BULB.filter(b => b.visible).length, best = L.slice(0, n), rest = [...best]; for (const b of BULB) { const l = b.k && L.find(l => l.k === b.k); b.l = l && (best.includes(l) || l.i > (best[n - 1] || l).i * .7) ? l : null; if (b.l) { const i = rest.indexOf(l); if (i >= 0) rest.splice(i, 1); } }
+  for (const b of BULB) {
+    if (!b.visible) continue; if (!b.l && rest.length && (b.intensity < 1.5 || !dt)) { b.l = rest.shift(); b.k = b.l.k; b.intensity = dt ? Math.min(b.intensity, 1.5) : 0; } const l = b.l, to = l ? l.i * tune.sinar : 0; if (l) { b.position.set(l.x, l.y, l.z); b.color.copy(l.c); b.distance = l.d; } else if (b.intensity < .05) b.k = null;
+    b.intensity = dt ? b.intensity + (to - b.intensity) * (1 - Math.exp(-dt * (to > b.intensity ? tune.lampu_naik : tune.lampu_turun))) : to;
+  }
+}
 // ---- every picture -----------------------------------------------------------------------------------
 const FOELIGHT = { mother: '#6fe8cc', king: '#ff7a30', gerhana: '#ffc455', laras: '#8fc4ff', ngengat: '#ff9a4a', tua: '#ff8a4a' };
 function kilau(t, dt) {
@@ -52,11 +62,11 @@ function kilau(t, dt) {
   { const w = WAVE, p = w.t / w.l; w.t += dt; if (p < 1) { V3.set(w.x, w.y, w.z).project(CAM); U.sh.value.set(V3.x * .5 + .5, V3.y * .5 + .5, .02 + .42 * Math.sqrt(p) * (.6 + .4 * w.s), .02 * w.s * (1 - p) * (1 - p)); } else U.sh.value.w = 0; }
   // Blows, cuts and shots carry light of their own
   for (const r of RING) if (r.soft && !r.lit) { r.lit = 1; lamp(r.x, .9, r.z + .4, r.c, 9 + r.r * 5, 4 + r.r * 1.8, .4); } if (H.arc > 0 && !(lastArc > 0 && lastArc <= H.arc)) { const a = (BARANG[state.gear.senjata] || {}).arc; lamp(H.x + H.right, 1.1, H.z + .6, '#ffffff', 7, 5, .22, { c: a ? new D3.Color(a[0] / 3, a[1] / 3, a[2] / 3) : lin('#ffe2b0') }); } lastArc = H.arc;
-  for (const l of LAMPS) l.t += dt; LAMPS = LAMPS.filter(l => l.t < l.l); const L = LAMPS.map(l => { const p = l.t / l.l; return { x: l.x, y: l.y, z: l.z, c: l.c, d: l.d, i: l.i * (l.grow ? Math.min(1, p * 5) * (1 - Math.max(0, p - .55) / .45) : (1 - p) * (1 - p)) }; });
-  for (const z of ZONA) { const o = Math.min(1, z.t * 4, (z.l - z.t) * 2); L.push({ x: z.x, y: 1.5, z: z.z + .4, c: lin(z.k === 'kubah' ? GOLD_ : ICE_), d: 8, i: 26 * o * (1 + .12 * Math.sin(t * 6)) }); } for (const s of SHOT) { if (s.mine && dt && FX.length < 360) { const a = s.x - (s.vx || 0) * .02; for (let i = 0; i < 2; i++) FX.push({ x: a, y: .4 + vr() * 1.6, z: s.z + (vr() - .5) * .5, vx: (vr() - .5) * 1.5, vy: .4 + vr(), vz: 0, t: 0, l: .35 + vr() * .4, g: -.4, s: 5, c: lin(s.api ? AMBER : GOLD_) }); } L.push({ x: s.x, y: s.y || .9, z: s.z + .3, c: lin(s.api ? AMBER : s.mine ? GOLD_ : s.c || '#ff6f8e'), d: s.mine ? 8 : 5, i: s.mine ? 38 : 9 }); }
-  if (boss) L.push({ x: boss.x, y: 2.2 + (boss.y || 0), z: boss.z + 1.3, c: lin(FOELIGHT[boss.k]), d: 9, i: 13 + 4 * Math.sin(t * 3) + (boss.act === 'warn' ? 16 : 0) }); if (PET.giant > 0) L.push({ x: PET.x, y: 1.4, z: PET.z + .8, c: lin(ICE_), d: 7, i: 13 });
-  L.sort((a, b) => b.i - a.i); BULB.forEach((b, i) => { const l = L[i]; if (!l) { b.intensity = 0; return; } b.position.set(l.x, l.y, l.z); b.color.copy(l.c); b.distance = l.d; b.intensity = l.i * tune.sinar; });
-  { const s = lin(A.sun[0]), k = 1 - MOOD.k * .8, l = L[0], g = l ? Math.min(1.6, l.i / 22) * tune.sinar : 0; RIM.value.set(s.r * k, s.g * k, s.b * k).multiplyScalar(A.fog ? .95 : 1.05); if (l) { RIM.value.x += l.c.r * g; RIM.value.y += l.c.g * g; RIM.value.z += l.c.b * g; } }
+  for (const l of LAMPS) l.t += dt; LAMPS = LAMPS.filter(l => l.t < l.l); const L = LAMPS.map(l => { const p = l.t / l.l; return { k: l, x: l.x, y: l.y, z: l.z, c: l.c, d: l.d, i: l.i * (l.grow ? Math.min(1, p * 5) * (1 - Math.max(0, p - .55) / .45) : (1 - p) * (1 - p)) }; });
+  for (const z of ZONA) { const o = Math.min(1, z.t * 4, (z.l - z.t) * 2); L.push({ k: z, x: z.x, y: 1.5, z: z.z + .4, c: lin(z.k === 'kubah' ? GOLD_ : ICE_), d: 8, i: 26 * o * (1 + .12 * Math.sin(t * 6)) }); } for (const s of SHOT) { if (s.mine && dt && FX.length < 360) { const a = s.x - (s.vx || 0) * .02; for (let i = 0; i < 2; i++) FX.push({ x: a, y: .4 + vr() * 1.6, z: s.z + (vr() - .5) * .5, vx: (vr() - .5) * 1.5, vy: .4 + vr(), vz: 0, t: 0, l: .35 + vr() * .4, g: -.4, s: 5, c: lin(s.api ? AMBER : GOLD_) }); } L.push({ k: s, x: s.x, y: s.y || .9, z: s.z + .3, c: lin(s.api ? AMBER : s.mine ? GOLD_ : s.c || '#ff6f8e'), d: s.mine ? 8 : 5, i: s.mine ? 38 : 9 }); }
+  if (boss) L.push({ k: boss, x: boss.x, y: 2.2 + (boss.y || 0), z: boss.z + 1.3, c: lin(FOELIGHT[boss.k]), d: 9, i: 13 + 4 * Math.sin(t * 3) + (boss.act === 'warn' ? 16 : 0) }); if (PET.giant > 0) L.push({ k: PET, x: PET.x, y: 1.4, z: PET.z + .8, c: lin(ICE_), d: 7, i: 13 });
+  L.sort((a, b) => b.i - a.i); aturLampu(L, dt);
+  { const s = lin(A.sun[0]), k = 1 - MOOD.k * .8, l = L[0], g = l ? Math.min(1.6, l.i / 22) * tune.sinar : 0; V3.set(l ? l.c.r * g : 0, l ? l.c.g * g : 0, l ? l.c.b * g : 0); TEPI.lerp(V3, dt ? 1 - Math.exp(-dt * tune.lampu_naik) : 1); RIM.value.set(s.r * k, s.g * k, s.b * k).multiplyScalar(A.fog ? .95 : 1.05).add(TEPI); }
   const N = { beam: 0, rune: 0, rays: 0 }, P = { beam: BEAMS, rune: RUNES, rays: RAYS }; for (const k in P) for (const q of P[k]) q.visible = false; for (const s of SHOW) s.t += dt; SHOW = SHOW.filter(s => s.t < s.l);
   for (let i = SHOW.length - 1; i >= 0; i--) { const s = SHOW[i], q = P[s.k][N[s.k]++]; if (!q) continue; const p = s.t / s.l, e = 1 - (1 - Math.min(1, s.t * 7)) ** 3; q.visible = true; q.material.color.copy(s.c);
     if (s.k === 'beam') { q.position.set(s.x, 0, s.z - .12); q.rotation.set(-.12, 0, 0); q.scale.set(s.s * (.35 + .65 * e) * (1 - p * .55), s.h, 1); q.material.opacity = Math.min(1, s.t * 14) * (1 - p) * .85; q.material.color.multiplyScalar(1.5); }
