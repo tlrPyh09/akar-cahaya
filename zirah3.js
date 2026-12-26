@@ -1,13 +1,13 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 'use strict';
-// The second armour of both jobs, with a helm that opens while he strolls and closes when danger comes:
+// The second armour of both jobs, the Ksatria Bara with a helm that opens while he strolls and closes when danger comes, the Paladin with his always closed:
 // the Paladin's spear and tower shield (assets/zirah3.js), and the heavy armour of the Ksatria Bara, which glows with his embers (assets/bara3.js).
 // It is won in chapter 3 (zirahmisi.js), and its pictures are fetched then (benteng.js). coba.html?zirah3 puts it on right away.
 const zirah3 = () => !!SH[ksatria() ? 'bara3' : 'zirah3'] && !!(state.f.zirah3 && !state.f.zlepas || Q.has('zirah3')), tank3 = () => ksatria() && zirah3(), leher = () => ksatria() ? LEHER_BARA : LEHER;
-const wajah3 = n => (ksatria() ? 'bwajah' : 'zwajah') + n;
+const wajah3 = n => ksatria() ? 'bwajah' + n : 'zwajah1'; // the Paladin's helm stays closed
 const HELM = { v: 0, aman: 99, ke: 0, fig: null, api: null, a: 0, kaki: 0 }, GENTING = new Set(['strike', 'skill', 'cast', 'hurt', 'dodge', 'plunge', 'berat', 'tepis']); // v: 0 open to 3 closed; a: how far the embers have come out, 0 to 3
 function helmStep(dt) {
-  if (!zirah3()) return; const bahaya = scene === 'play' && (state.fight || state.bossOn || SERBU || H.gt > 0 || GENTING.has(H.act)); HELM.aman = bahaya ? 0 : HELM.aman + dt;
+  if (!zirah3()) return; if (!ksatria()) { HELM.v = HELM.ke = 3; HELM.aman = 0; return; } const bahaya = scene === 'play' && (state.fight || state.bossOn || SERBU || H.gt > 0 || GENTING.has(H.act)); HELM.aman = bahaya ? 0 : HELM.aman + dt;
   const ke = scene === 'talk' || HELM.aman > tune.helm_buka ? 0 : 3; if (ke !== HELM.ke) { HELM.ke = ke; sfx(ke ? 'helm_tutup' : 'helm_buka'); burst(H.x, 2.35 + H.y, H.z + .1, ke ? 5 : 9, '#d8e2e6', .7, { g: -.6, l: .7, s: 5 }); } // steam from the collar
   const d = dt * 3 / tune.helm_laju; HELM.v = ke > HELM.v ? Math.min(ke, HELM.v + d) : Math.max(ke, HELM.v - d); if (tank3()) tankStep(dt);
 }
@@ -19,11 +19,13 @@ function tankStep(dt) { // the great armour: steam when cold, glowing gaps when 
 }
 function pukulKaki() { sfx('kaki_berat'); shake = Math.max(shake, tune.tank_getar * (H.run ? 1.7 : 1)); burst(H.x + H.right * .15, .06 + H.y, H.z + .12, H.run ? 5 : 3, '#a89878', .9, { up: .9, l: .4, s: 5 }); }
 const besar3 = n => ksatria() || !zirah3() ? 1 : n.includes('_jalan') ? tune.jalan3 : n.includes('_lari') ? tune.lari3 : /diam|jurus|kegiatan(0|1|3|8|9|10|12)$/.test(n) ? tune.diam3 : 1; // his pictures come from sheets of different size: this brings them to one height, that of the people around him
-const helmKe = (n, v = Math.round(HELM.v)) => SHEETS[badan()]['helm_' + (n.startsWith('b') ? 'belakang' : 'depan') + (n.includes('lari') ? '_lari' : '_jalan') + v];
+const besarKepala = n => ksatria() ? 1 : tune.kepala3 / (leher()[n][2] || 1) / besar3(n); // his head is as large as the heads of the people around him, in every pose: where it was drawn on the body, a larger one (kb_) lies over it
+const naikHelm = (n, k, K) => SHEETS[badan()]['kb_' + n] ? 0 : (k[3] - k[5]) * (K - 1); // a larger head grows upward, so that the neck guard stays in sight
+const helmKe = (n, v = ksatria() ? Math.round(HELM.v) : 3) => SHEETS[badan()]['kb_' + n] || SHEETS[badan()]['helm_' + (n.startsWith('b') ? 'belakang' : 'depan') + (n.includes('lari') ? '_lari' : '_jalan') + v];
 function helmDraw(n, y, ground) { // his head is a picture of its own on every quiet pose
   const at = zirah3() && leher()[n]; apiDraw(n, at, y); let G = HELM.fig; if (!at) { if (G) G.hide(); return; } if (!G) { G = HELM.fig = new Figure(SC, SH[badan()]); G.mx = HERO.mx; G.u = HERO.u; G.naik.value = .08; } // the head lies before the neck, however tall the spear makes his picture
   if (G.m.map !== HERO.m.map) { G.m.map = G.m.emissiveMap = G.c.material.map = HERO.m.map; G.m.needsUpdate = G.c.material.needsUpdate = true; } G.w = HERO.w; G.h = HERO.h; G.m.emissive.copy(HERO.m.emissive); G.m.emissiveIntensity = HERO.m.emissiveIntensity;
-  const [a, b, w, h, px, py] = helmKe(n); const K = ksatria() ? 1 : tune.kepala3; G.big = HERO.big * K; G.b = { k: [a, b, w, h, px - at[0] / K, py - at[1] / K] }; G.show('k', H.x, y, H.z + .012, H.right < 0 !== !!kidal(n), ground); G.o.visible = false;
+  const k = helmKe(n), [a, b, w, h, px, py] = k, K = besarKepala(n); G.big = HERO.big * K; G.b = { k: [a, b, w, h, px - at[0] / K, py - (at[1] - naikHelm(n, k, K)) / K] }; G.show('k', H.x, y, H.z + .012, H.right < 0 !== !!kidal(n), ground); G.o.visible = false;
 }
 // ---- the embers of the great armour: light in the gaps of the plates, flames around his outline, and Kiru's shape behind him ---------------
 const API_V = 'varying vec2 p;varying float t;void main(){p=uv;vec3 f=modelMatrix[3].xyz;vec4 m=viewMatrix*vec4(f,1.);m.xy+=position.xy;t=position.y;gl_Position=projectionMatrix*m;vec4 s=projectionMatrix*viewMatrix*vec4(f+vec3(0.,position.y,.12),1.);gl_Position.z=s.z/s.w*gl_Position.w;}';
@@ -51,4 +53,4 @@ function apiDraw(n, at, y) {
   const G = A_.celah, own = at && /^depan_(diam|jalan)/.test(n); if (!own) { G.hide(); return; } if (G.m.map !== map) { G.m.map = G.m.emissiveMap = map; G.m.needsUpdate = true; } G.w = HERO.w; G.h = HERO.h; const q = S.nyala_depan; G.b = { k: [q[0], q[1], q[2], q[3], q[4] - at[0], q[5] - at[1]] }; G.show('k', H.x, y, H.z + .016, flip, 0); G.o.visible = G.c.visible = false; G.m.emissive.set('#ffffff'); G.m.emissiveIntensity = Math.min(1.5, .35 + a * .42) * (.86 + .14 * Math.sin(clock * 5)); G.a.visible = a > .3;
 }
 // On flat drawings of the sheet the head has to be put on as well
-const KEPALA_ = {}; function kepala(q, x, y, X, Y, k) { const s = badan(), L = leher(), N = KEPALA_[s] || (KEPALA_[s] = new Map(Object.keys(L).map(n => [SHEETS[s][n].slice(0, 2).join(), n]))), n = N.get(x + ',' + y); if (!n) return; const B = SHEETS[s][n], [a, b, w, h, px, py] = helmKe(n, scene === 'menu' ? 0 : 3), [dx, dy] = L[n]; q.drawImage(SH[s].im, a, b, w, h, X + (B[4] + dx - px) * k, Y + (B[5] + dy - py) * k, w * k, h * k); }
+const KEPALA_ = {}; function kepala(q, x, y, X, Y, k) { const s = badan(), L = leher(), N = KEPALA_[s] || (KEPALA_[s] = new Map(Object.keys(L).map(n => [SHEETS[s][n].slice(0, 2).join(), n]))), n = N.get(x + ',' + y); if (!n) return; const B = SHEETS[s][n], f = helmKe(n, ksatria() && scene === 'menu' ? 0 : 3), [a, b, w, h, px, py] = f, [dx, dy] = L[n], K = besarKepala(n); q.drawImage(SH[s].im, a, b, w, h, X + (B[4] + dx - px * K) * k, Y + (B[5] + dy - naikHelm(n, f, K) - py * K) * k, w * k * K, h * k * K); }
