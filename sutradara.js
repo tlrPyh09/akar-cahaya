@@ -27,7 +27,7 @@ function bicara(dt) {
   const baru = !CAKAP || CAKAP.s !== s, w = L[s.i][0], lawan = L.find(l => l[0] && l[0] !== HERO_ && l[0] !== RUNE && l[0] !== KIRU_), q = lawan && dimana(lawan[0]) || state.f.kiru && L.some(l => l[0] === KIRU_) && dimana(KIRU_) || H; if (baru) { document.body.classList.toggle('panjang', L.length > 2); if (Math.abs(q.x - H.x) > .3 && !H.act) H.right = q.x > H.x ? 1 : -1; }
   const p = w && dimana(w) || (w ? q : null), o = p === H || !p ? q : H, u = p ? .64 : .5, a = p || H, [jauh, tinggi] = TUBUH[w] || TUBUH[lawan && lawan[0]] || [0, 0], d = Math.min(1, (L.length < 2 ? .72 : tune.bicara_dekat) + Math.max(0, Math.abs(a.x - o.x) - 1.6) * .07 + Math.abs(a.z - o.z) * .03 + jauh);
   // The words and the face take the bottom of the screen: the figures are set in the middle of what is left
-  const S = innerHeight, kotak = 66 + 27 * (Math.ceil(L[s.i][1].length * 9.6 / (Math.min(680, innerWidth - 28) - 60)) + (w ? 1 : 0)) + (w ? 105 : 0), naik = Math.max(0, Math.min(.34, (kotak + 22 - S * .04) / 2 / S)), J = kameraFilm.J || 1, D = Math.hypot(OFF.y, OFF.z), lihat = 2 * D * J * d * Math.tan(CAM.fov * Math.PI / 360);
+  const S = LAYAR.h, kotak = 66 + 27 * (Math.ceil(L[s.i][1].length * 9.6 / (Math.min(680, innerWidth - 28) - 60)) + (w ? 1 : 0)) + (w ? 105 : 0), naik = Math.max(0, Math.min(.34, (kotak + 22 - S * .04) / 2 / S)), J = kameraFilm.J || 1, D = Math.hypot(OFF.y, OFF.z), lihat = 2 * D * J * d * Math.tan(CAM.fov * Math.PI / 360);
   KAM.obrol = KAM.to = 1; kameraKe(a.x * u + o.x * (1 - u), .9 + tinggi, a.z * u + o.z * (1 - u) + naik * lihat * D / OFF.y, d, 1.7); CAKAP = { s, i: s.i, d };
 }
 function minggir(p) { // a neighbour who stands before the ones who talk dissolves until they are done
