@@ -5,12 +5,13 @@
 const blocks = (S, L) => { const G = new D3.Group(); G.visible = false; S.add(G); for (const [x, z, w, d, h = 1.6, ry = 0] of L) box(G, x, h / 2, z, w, h, d, M_.wood, { ry }); };
 // The three stalls stand cold until their keeper comes home
 function buildKampung(S) {
-  const V = { asap: [] };
+  const V = { asap: [] }, awal = S.children.length;
   { const [x, z] = KAMPUNG.bram; V.tempa = tempaBram(S, x, z - .95); V.bramLamp = lampLight(S, x - .4, 1.5, z + .4, '#ff8a35', 0, 7); blocks(S, [[x, z - 1.05, 4.5, 1.5], [x + .27, z - .25, .7, .3, .9], [x - 1.5, z - .35, .8, .3, .9]]); }
   { const [x, z] = KAMPUNG.nira; V.kedai = kedaiNira(S, x, z - .95); V.niraLamp = lampLight(S, x + 1.95, 1.3, z + .5, '#ffa050', 0, 6); blocks(S, [[x - .3, z - .95, 3.6, 1.3], [x - .5, z - .25, 1.9, .3, .9], [x + 1.95, z - .35, .7, .5, .9]]); }
   { const [x, z] = KAMPUNG.sura; V.tenda = tendaSura(S, x, z - .95); V.suraLamp = lampLight(S, x, 1.7, z + 1.1, '#ffb45a', 0, 5); blocks(S, [[x, z - .95, 4, 1.4], [x - .3, z - .25, 1.6, .3, .9], [x - 1.75, z - .4, .7, .3]]); }
   for (const [f, x, z, ry] of [[rumahSirap, -10.6, 6.4, .42], [rumahJerami, 8.2, 6.5, .34]]) { const G = f(S, x, z, ry), a = new D3.Vector3(...G.userData.asap); G.updateMatrixWorld(); V.asap.push(a.applyMatrix4(G.matrixWorld)); blocks(S, [[x, z, 3.2, 2.75, 1.6, ry]]); }
   sumur(S, -13.3, 8.45, .35); blocks(S, [[-13.3, 8.45, 1.6, .9]]);
+  V.rumah = S.children.slice(awal).filter(o => o.visible && !o.isLight); // what people built here; the opening tells of a time before them
   // the cage that held the smith, and the nail that broke the king's door
   V.cage = kurungan(S, CAGE[0], CAGE[1]);
   V.nail = put(S, new D3.ConeGeometry(.16, 1.3, 6), glowM('#9fe8ff', 1.6), 0); V.nail.position.set(23.5, 1.25, 5.3); V.nail.rotation.z = 1.9; V.nail.userData.live = 1;
@@ -20,7 +21,7 @@ const BARA_ = [lin('#1d1112'), lin('#ff8a2e').multiplyScalar(1.9)], KUAH_ = [lin
 function kampungDraw(V, t) {
   const f = state.f; V.tempa.api.visible = !!f.tungku; V.tempa.bara.material.color.copy(BARA_[f.tungku ? 1 : 0]); V.kedai.api.visible = !!f.half1; V.kedai.kuah.material.color.copy(KUAH_[f.half1 ? 1 : 0]); V.cage.G.visible = !f.half1; V.cage.pintu.rotation.y = f.bram ? -1.9 : 0;
   V.bramLamp.intensity = f.tungku ? 11 + Math.sin(t * 13) * 1.4 : 0; V.niraLamp.intensity = f.half1 ? 7 + Math.sin(t * 9) : 0; V.suraLamp.intensity = f.half1 ? 7 : 0; V.nail.visible = !!f.tancap && !f.jalanabu; /* it melts when the way opens; left behind it looked like a spear shard nobody could take */
-  if (f.tungku && Math.abs(H.x - V.tempa.asap[0]) < 12 && vr() < .09) burst(...V.tempa.asap, 1, '#b9b3a6', .35, { g: -1.1, l: 1.9, s: 8 }); for (const a of V.asap) if (Math.abs(H.x - a.x) < 12 && vr() < .035) burst(a.x, a.y, a.z, 1, '#cfc8ba', .3, { g: -.9, l: 2, s: 7 });
+  if (f.tungku && Math.abs(H.x - V.tempa.asap[0]) < 12 && vr() < .09) burst(...V.tempa.asap, 1, '#b9b3a6', .35, { g: -1.1, l: 1.9, s: 8 }); if (V.rumah[0].visible) for (const a of V.asap) if (Math.abs(H.x - a.x) < 12 && vr() < .035) burst(a.x, a.y, a.z, 1, '#cfc8ba', .3, { g: -.9, l: 2, s: 7 });
 }
 const KAMPUNG = { bram: [-4.7, 6.5], nira: [2.35, 7.5], sura: [-7.7, 10.1] };
 // ---- Rawa Spora -----------------------------------------------------------------------------------
