@@ -11,7 +11,7 @@ const layar = (() => {
   function watch() { // a frame around the game may be larger than the display: then a part of the page lies outside of it
     if (!window.IntersectionObserver) return; if (eye) eye.disconnect(); eye = new IntersectionObserver(L => { const e = L[L.length - 1], a = e.boundingClientRect, b = e.intersectionRect; if (e.intersectionRatio < .6) return; const now = [b.top - a.top, a.right - b.right, a.bottom - b.bottom, b.left - a.left].map(v => v > 2 ? Math.ceil(v) : 0); if (now.join() !== cut.join()) { cut = now; resize(); } }, { threshold: [...Array(41)].map((_, i) => .6 + i / 100) }); eye.observe($('c'));
   }
-  const D = document, can = () => !window.AkarApp && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled), on = () => !!(D.fullscreenElement || D.webkitFullscreenElement); let no = 0;
+  const D = document, can = () => !window.AkarApp && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled), on = () => !!(D.fullscreenElement || D.webkitFullscreenElement), ikon = () => !can() && /iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && window.top === window; let no = 0; // ikon: an iPhone page that only an icon on the Home Screen can free from Safari's bars
   function full(want = !on()) { // only from a touch or a click; where the browser refuses, the game goes on as it is
     try { const e = D.documentElement, p = want ? (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' }) : (D.exitFullscreen || D.webkitExitFullscreen).call(D); if (p && p.then) p.catch(() => {}); } catch (e) { /* not here */ }
   }
@@ -22,7 +22,7 @@ const layar = (() => {
   const sign = () => { $('km').classList.toggle('jauh', far); $('km').lastChild.textContent = far ? 'Jauh' : 'Normal'; $('km').setAttribute('aria-label', `Kamera ${far ? 'jauh' : 'normal'}, sentuh untuk mengganti`); };
   function kamera() { far = !far; try { localStorage.setItem(KEEP, far ? 'jauh' : 'normal'); } catch (e) { /* no storage */ } sign(); sfx('ui'); }
   const jarak = dt => { const to = far ? tune.kamera_jauh : 1; now = now && dt ? now + (to - now) * (1 - Math.exp(-dt * 6)) : to; return now; }; $('km').onclick = kamera; sign();
-  return { kamera, jarak, get jauh() { return far; }, measure, start, can, on, full, begin };
+  return { kamera, jarak, get jauh() { return far; }, measure, start, can, on, ikon, full, begin };
 })();
 // ---- no zooming by accident ---------------------------------------------------------------------------------------------
 // Safari on the iPhone does not heed user-scalable=no: quick taps, or a thumb on the stick and a finger on a button, blow the whole
