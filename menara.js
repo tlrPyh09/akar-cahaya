@@ -167,7 +167,7 @@ function dinginStep(dt) {
   musuhLantai(dt, ['landak', 'pencuri', 'bekuan', 'landak'], tune.lantai_jeda * 1.15, 2 + (U.menyala.filter(q => q > 0).length > 1));
 }
 const jatuhEs = (x, z) => { for (let i = 0; i < 7; i++) FX.push({ x: x + (vr() - .5) * .3, y: 2.6 + i * .3, z, vx: 0, vy: -16, vz: 0, t: 0, l: .22, g: 0, s: 9, c: lin(i % 2 ? '#dff4ff' : '#8fd0ff') }); };
-function ambilApi() { LT.api = tune.dingin_api; laku('lentera', 0); sfx('fuse'); burst(H.x, 1.6, H.z, 30, '#ffc060', 2.6); if (!state.f.dingin4_) { state.f.dingin4_ = 1; banner('Bawa apinya ke mangkuk', 'Jangan kena pukul, dan jangan terlalu lama'); } }
+function ambilApiLantai() { LT.api = tune.dingin_api; laku('lentera', 0); sfx('fuse'); burst(H.x, 1.6, H.z, 30, '#ffc060', 2.6); if (!state.f.dingin4_) { state.f.dingin4_ = 1; banner('Bawa apinya ke mangkuk', 'Jangan kena pukul, dan jangan terlalu lama'); } }
 // ---- how it looks, every frame ------------------------------------------------------------------------------------------------------------
 function menaraDraw(t, dt) {
   const W = WORLD.lantai, i = W.i, U = LT, usai = i < 4 && lantaiUsai(LANTAI[i]); dt = Math.min(.1, dt || 0); if (W.pintu) { const P = W.pintu; P.k = Math.max(0, Math.min(1, P.k + (usai ? -dt * .8 : 9))); P.G.visible = P.k > 0; P.G.position.y = -(1 - P.k) * 3; P.l.intensity = (1 - P.k) * 10; }
@@ -194,7 +194,7 @@ function goalMenara() {
 }
 function spotsMenara(o) {
   const i = lantaiKe(), f = state.f; if (state.area === 'pucuk') return spotsPucuk(o); if (i < 0) return; if (i === 0) o.push([FIRE.lantaisemi[0], FIRE.lantaisemi[1] - 1, 1.8, 'Istirahat', rest]); if (lantaiUsai()) { if (i === 3) o.push([0, CZ_ + 1.3, 2, 'Istirahat', rest]); return; }
-  if (i === 1) ENGKOL_.forEach(([x, z], k) => { if (LT.engkol[k] < 3) o.push([x, z - .7, 1.6, 'Putar engkol', () => putarEngkol(k)]); }); if (i === 3 && !(LT.api > 0)) o.push([0, CZ_ + .6, 2.1, 'Ambil api', ambilApi]);
+  if (i === 1) ENGKOL_.forEach(([x, z], k) => { if (LT.engkol[k] < 3) o.push([x, z - .7, 1.6, 'Putar engkol', () => putarEngkol(k)]); }); if (i === 3 && !(LT.api > 0)) o.push([0, CZ_ + .6, 2.1, 'Ambil api', ambilApiLantai]);
 }
 function langkahMenara() { const f = state.f, i = lantaiKe(), k = 'dengar' + i; if (i < 0 || f[k] || lantaiUsai()) return 0; flag(k); const petunjuk = [['Lantai Semi', 'Berdirilah di dekat kuncup sampai mekar. Lompati sulur berduri'], ['Lantai Panas', 'Putar tiga engkol. Berteduhlah sebelum terbakar'], ['Lantai Gugur', 'Tangkap daun emas yang dibawa angin'], ['Lantai Dingin', 'Bawa api ke empat mangkuk sebelum ada yang membeku lagi']][i]; talk(KATA_LANTAI[i], () => banner(...petunjuk)); return 1; }
 STORY2.push(['dengar0', 'Naik ke Menara Musim'], ['ltsemi', 'Tiga kuncup mekar di Lantai Semi'], ['ltpanas', 'Tirai teduh di Lantai Panas'], ['ltgugur', 'Daun emas di Lantai Gugur'], ['ltdingin', 'Empat mangkuk api di Lantai Dingin']); BAB3_.push('dengar0', 'ltsemi', 'ltpanas', 'ltgugur', 'ltdingin');
