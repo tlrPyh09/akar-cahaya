@@ -2,17 +2,20 @@
 // Settings, and the player's own arrangement of the touch buttons: where each one sits, how large, how clear.
 'use strict';
 const kendali = (() => {
+  // A phone held upright and one held sideways each have their own arrangement (SUSUN.t and SUSUN.m); P is the one in use.
   // P: { a: how clear, g: size of all, k: { id: { s: side it hangs on, x and y of its middle in button units, z: its own size } } }; null is the drawn arrangement
   const KEEP = 'akar-cahaya-tombol', NAMA = { pad: 'Roda gerak', s: 'Serang', g: 'Tangkis atau Tepis', d: 'Menghindar', j: 'Lompat', k1: 'Jurus 1', k2: 'Jurus 2', k3: 'Jurus 3', pt: 'Ramuan', mb: 'Ramuan Biru', bk: 'Barang cepat', e: 'Bicara' }, IDS = Object.keys(NAMA), num = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d;
   const ruler = document.createElement('i'); ruler.style.cssText = 'position:fixed;visibility:hidden;width:calc(var(--c)*100);height:0'; document.body.append(ruler);
-  const unit = () => ruler.getBoundingClientRect().width / 100 || 1, coarse = matchMedia('(pointer:coarse)'); let P = null, on = false, pick = null, drag = null, dasar = null, own = 0, tekan = null, shut = -999;
+  const unit = () => ruler.getBoundingClientRect().width / 100 || 1, coarse = matchMedia('(pointer:coarse)'); let P = null, SUSUN = { t: null, m: null }, arah = 't', on = false, pick = null, drag = null, dasar = null, own = 0, tekan = null, shut = -999;
   const sah = q => { if (!q || typeof q !== 'object') return null; const k = {}; for (const id of IDS) { const v = (q.k || {})[id]; if (v && typeof v === 'object') k[id] = { s: v.s === 'l' ? 'l' : 'r', x: num(v.x, 0, 2000, 60), y: num(v.y, 0, 3000, 60), z: num(v.z, .6, 1.6, 1) }; } return { a: num(q.a, .3, 1, .86), g: num(q.g, .7, 1.4, 1), k }; };
-  const keep = () => { own = 1; if (typeof state === 'object' && state) state.tb = P; try { localStorage.setItem(KEEP, JSON.stringify(P)); } catch (e) { /* the journey carries it */ } };
-  const top = () => LAYAR.t + MINI + 122; // the picture, the map, the menu stay free: the way back here can never be covered
+  const baca = q => ({ t: q && q.k ? sah(q) : null, m: q && q.m ? sah(q.m) : null }), tulis = () => SUSUN.t || SUSUN.m ? { ...SUSUN.t, ...SUSUN.m && { m: SUSUN.m } } : null, sisi = () => coarse.matches && LAYAR.w > LAYAR.h ? 'm' : 't';
+  const keep = () => { own = 1; SUSUN[arah] = P; if (typeof state === 'object' && state) state.tb = tulis(); try { localStorage.setItem(KEEP, JSON.stringify(tulis())); } catch (e) { /* the journey carries it */ } };
+  const top = () => LAYAR.t + MINI + (LAYAR.h < 520 && LAYAR.w > LAYAR.h ? 56 : 122); // the picture, the map, the menu stay free: the way back here can never be covered
   function fit(id, q, u) { // inside the page, whatever its size today
     const d = id === 'pad' ? Math.min(126 * u, LAYAR.w - 226 * u - 14) : parseFloat(getComputedStyle($(id)).getPropertyValue('--d')) * u || 50 * u, w = (id === 'e' ? 148 : d) * q.z / 2, h = (id === 'e' ? 52 : d) * q.z / 2; return { x: Math.max(w / u, Math.min((LAYAR.w - LAYAR.l - LAYAR.r - w) / u, q.x)), y: Math.max(h / u, Math.min((LAYAR.h - LAYAR.b - top() - h) / u, q.y)) };
   }
   function apply() {
+    if (sisi() !== arah) { arah = sisi(); P = SUSUN[arah]; dasar = pick = drag = null; if (on) setTimeout(panel); }
     document.documentElement.style.setProperty('--tl', P ? P.a : .86); const u = unit();
     for (const id of IDS) { const e = $(id), q = P && P.k[id]; e.classList.toggle('geser', !!q); e.classList.toggle('kiri', !!q && q.s === 'l'); if (!q) { for (const n of ['--x', '--y', '--z']) e.style.removeProperty(n); continue; } e.style.setProperty('--z', q.z); const f = fit(id, q, u); e.style.setProperty('--x', f.x); e.style.setProperty('--y', f.y); }
   }
@@ -50,9 +53,9 @@ const kendali = (() => {
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (!on) return; stop_(e); const b = tekan; tekan = null; if (b && !drag) { const r = b.getBoundingClientRect(); if (n === 'pointerup' && !b.disabled && e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8) act(b.dataset.k); return; } if (drag && drag.p === e.pointerId) { if (drag.go) keep(); drag = null; document.body.classList.remove('seret'); panel(); } }, true);
   addEventListener('click', e => { if (!on) { if (performance.now() - shut < 350 && e.detail) stop_(e); return; } const b = e.target.closest('#kn button'); stop_(e); if (b && !b.disabled && !e.detail) act(b.dataset.k); }, true); // fingers count when they lift, a phone may drop the click that follows a drag; keys come as clicks
   addEventListener('keydown', e => { if (!on) return; if (e.key === 'Escape') { stop_(e); return close(); } const v = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key]; if (v && pick) { const m = mid(pick); set(pick, m.x + v[0], m.y + v[1]); dasar = null; keep(); panel(); stop_(e); } else if (!['Tab', 'Enter', ' '].includes(e.key)) stop_(e); else e.stopImmediatePropagation(); }, true);
-  try { const t = localStorage.getItem(KEEP); if (t) { P = sah(JSON.parse(t)); own = 1; } } catch (e) { /* nothing kept here */ }
+  try { const t = localStorage.getItem(KEEP); if (t) { SUSUN = baca(JSON.parse(t)); P = SUSUN[arah]; own = 1; } } catch (e) { /* nothing kept here */ }
   function page() { // everything that can be set
     const r = (t, d, b) => `<section class="ps"><div><h3>${t}</h3><p>${d}</p></div>${b}</section>`; return `<div class="pg">${r('Tombol di layar', P ? 'Memakai susunanmu sendiri.' : 'Letak, ukuran, dan kejelasan tombol.', '<button class="go" data-tombol>Atur</button>')}${r('Suara', 'Atur tiap jenis suara, atau matikan semuanya.', `<button class="go" data-mute>${muted ? 'Mati' : 'Nyala'}</button>`)}${muted ? '' : `<div class="vs">${suara.baris()}</div>`}${r('Kamera', 'Dari jauh, wilayah terlihat lebih luas.', `<button class="go" data-kamera>${layar.jauh ? 'Jauh' : 'Normal'}</button>`)}${r('Grafik', 'Rendah lebih ringan untuk ponsel yang lemah.', `<button class="go" data-grafik>${mutu.rendah ? 'Rendah' : 'Normal'}</button>`)}${layar.can() ? r('Layar penuh', 'Sembunyikan bilah peramban.', `<button class="go" data-penuh>${layar.on() ? 'Nyala' : 'Mati'}</button>`) : ''}${r('Petunjuk bermain', 'Kartu yang menjelaskan fitur baru.', `<button class="go" data-petunjuk>${state.aj && state.aj.off ? 'Mati' : 'Nyala'}</button>`)}${window.aplikasi ? `<p class="dim">Aplikasi Android, versi ${aplikasi.versi}</p>` : ''}</div>`;
   }
-  return { apply, open, close, page, act, set, clash, bawa(q) { if (!own && coarse.matches && q) { P = sah(q); apply(); } else if (typeof state === 'object' && state && own) state.tb = P; }, get on() { return on; }, get P() { return P; } };
+  return { apply, open, close, page, act, set, clash, bawa(q) { if (!own && coarse.matches && q) { SUSUN = baca(q); P = SUSUN[arah]; apply(); } else if (typeof state === 'object' && state && own) state.tb = tulis(); }, get on() { return on; }, get P() { return P; } };
 })();

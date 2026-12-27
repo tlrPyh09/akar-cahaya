@@ -7,7 +7,7 @@ let ULANG = null; const LAWAN = { // bosses in order: what the first victory giv
 };
 const menangKe = k => (state.ulang || {})[k] | 0;
 function daftarUlang(bab) {
-  if (!bab) return pilih('"Aku ingat semua yang pernah jatuh di negeri ini. Di sini mereka sekuat ketakutanmu. Siapa?"', [['Bab 1: Pusaka yang Terbelah', 'Tiga ingatan', () => daftarUlang(1)], ['Bab 2: Kawah Bara', 'Lima ingatan', () => daftarUlang(2)], ...state.f.zirah3 ? [['Bab 3: Musim Terakhir', 'Satu ingatan', () => daftarUlang(3)]] : [], ['Tidak sekarang', 'Kembali ke telaga', () => {}]]);
+  if (!bab) return pilih('"Aku ingat semua yang pernah jatuh di negeri ini. Di sini mereka sekuat ketakutanmu. Siapa?"', [['Bab 1: Pusaka yang Terbelah', 'Tiga ingatan', () => daftarUlang(1)], ['Bab 2: Kawah Bara', 'Lima ingatan', () => daftarUlang(2)], ...state.f.zirah3 || state.f.musimusai ? [['Bab 3: Musim Terakhir', state.f.zirah3 && state.f.musimusai ? 'Dua ingatan' : 'Satu ingatan', () => daftarUlang(3)]] : [], ['Tidak sekarang', 'Kembali ke telaga', () => {}]]);
   pilih('Mereka lebih kuat dari dulu, dan tidak pernah di bawah levelmu.', [...Object.entries(LAWAN).filter(q => q[1].bab === bab && (!q[1].ada || q[1].ada())).map(([k, o]) => [o.n, menangKe(k) ? `Sudah menang ${menangKe(k)} kali` : `Hadiah pertama: ${BARANG[o.h].n}`, () => mulaiUlang(k)]), ['Kembali', 'Pilih bab lain', () => daftarUlang()]]);
 }
 function oborTelaga(on) { // the moth only comes down where a flame is

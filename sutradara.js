@@ -16,7 +16,7 @@ function kameraFilm(dt, J, wide) { // after the camera of the game has been plac
 let TEMU = null, CAKAP = null; // the place he used last; the line the camera is looking at
 const TUBUH = { 'Pohon Tua': [.24, 1.1], 'Raja Gerhana': [.34, 1.3], 'Tungku Tua': [.4, 1] }; // the great ones need room: farther, higher
 function dimana(w) { // where the one who speaks stands, when he can be seen
-  if (w === HERO_) return H; let p = w === KIRU_ ? state.f.kiru && !PET.masuk && PET : w === KEMBAR_ ? KEMBAR : w === TREE_ ? state.area === 'padang' && { x: 8.6, z: -1.2 } : w === KING_ || w === TUNGKU_ ? FOES.find(f => KIND[f.k].boss && !f.dead) : PEOPLE.find(q => q.k === (w === LARAS_ ? 'laras' : ORANG[w] || w.toLowerCase())) || KAWAN && KAWAN.k === w.toLowerCase() && KAWAN;
+  if (w === HERO_) return H; let p = w === KIRU_ ? state.f.kiru && !PET.masuk && PET : w === KEMBAR_ ? KEMBAR : w === TREE_ ? state.area === 'padang' && { x: 8.6, z: -1.2 } : w === MUSIM_ && !MA.on ? !MA.sembunyi && state.area === 'pucuk' && MA : w === KING_ || w === TUNGKU_ || w === MUSIM_ ? FOES.find(f => KIND[f.k].boss && !f.dead) : PEOPLE.find(q => q.k === (w === LARAS_ ? 'laras' : ORANG[w] || w.toLowerCase())) || KAWAN && KAWAN.k === w.toLowerCase() && KAWAN;
   if (!p && TEMU) p = { x: TEMU[0], z: TEMU[1] }; return p && Math.hypot(p.x - H.x, p.z - H.z) < 7.5 ? p : null;
 }
 function bicara(dt) {

@@ -15,7 +15,7 @@ const sambung = b => { const z = b.getChannelData(0), r = b.sampleRate, p = r * 
 const satwa = (n, t, o) => gema.bunyi(n, t, o); // the call of an animal; nothing when it is not here
 function kerasAlas() { // how loud each bed should be, here and now
   const a = state.area, v = { angin: 0, air: 0, lahar: 0, api: 0, serangga: 0, gumam: 0 }; if (scene === 'title' || TALE || !A) { v.angin = .1; return v; } const fire = FIRE[a], dekat = (d, r) => clamp(1 - d / r, 0, 1) ** 1.5;
-  v.angin = lerpan(p => ({ padang: .13, hutan: .08, rawa: .05, tebing: .34, puncak: .3, lembah: .2, senja: .1 }[p] || .04)) + BADAI.k * .55; v.serangga = lerpan(p => ({ padang: state.f.malam && !state.f.last ? .06 : .02, hutan: .06, rawa: .07 }[p] || 0)); v.gumam = lerpan(p => ({ kawah: .2, kota: .16, dasar: .3, telaga: .3 }[p] || 0));
+  v.angin = lerpan(p => ({ padang: .13, hutan: .08, rawa: .05, tebing: .34, puncak: .3, lembah: .2, senja: .1, lantaisemi: .1, lantaipanas: .1, lantaigugur: .3, lantaidingin: .24, pucuk: .3 }[p] || .04)) + BADAI.k * .55; v.serangga = lerpan(p => ({ padang: state.f.malam && !state.f.last ? .06 : .02, hutan: .06, rawa: .07 }[p] || 0)); v.gumam = lerpan(p => ({ kawah: .2, kota: .16, dasar: .3, telaga: .3 }[p] || 0));
   const s = A.stream, w = Math.min(9, waterD(H.x, H.z) - 1); if (s && s.jurang) v.angin += .3 * dekat(Math.max(0, w), 5); else if (A.lahar || s && s.lahar) v.lahar = Math.max(.42 * dekat(Math.max(0, w), 5), LAHAR.l * .5, a === 'telaga' ? .3 : 0); else v.air = (A.es && !(A.cair && A.cair(H.x, H.z)) ? .07 : .34) * dekat(Math.max(0, w), 5); if (fire) v.api = .5 * dekat(Math.hypot(H.x - fire[0], H.z - fire[1]), 6); if (scene === 'menu') for (const k in v) v[k] *= .5; return v;
 }
 const PANGGIL = { // now and then something calls from off the path: [seconds between, maker]
@@ -32,7 +32,7 @@ function suasana(now) { // called with the music, a few times a second it looks 
 let gumam_ = 0;
 // ---- feet -----------------------------------------------------------------------------------------------------
 function pijak(x, z, lari) { // the ground answers, and the plates of the armour with it
-  if (!audio || !audio.bus) return; const a = dekatnya(), w = waterD(x, z), v = lari ? 1 : .62, lahar = A.lahar || A.stream && A.stream.lahar; sfx(diEs(x, z) ? 'kaki_es' : a === 'lembah' || a === 'senja' && !(A.cair && A.cair(x, z)) ? 'kaki_salju' : onBridge(x, z) ? 'kaki_kayu' : !lahar && !(A.stream && A.stream.jurang) && w < 1.25 ? 'kaki_air' : ['kawah', 'kota', 'dasar', 'telaga', 'senja'].includes(a) ? 'kaki_batu' : a === 'tebing' ? 'kaki_abu' : a === 'puncak' ? 'kaki_kayu' : leafAt(x, z) > .5 ? 'kaki_rumput' : a === 'rawa' ? 'kaki_becek' : 'kaki_rumput', { x, z, v }, 'suasana');
+  if (!audio || !audio.bus) return; const a = dekatnya(), w = waterD(x, z), v = lari ? 1 : .62, lahar = A.lahar || A.stream && A.stream.lahar; sfx(diEs(x, z) || lantaiLicin() ? 'kaki_es' : a === 'lembah' || a === 'senja' && !(A.cair && A.cair(x, z)) ? 'kaki_salju' : onBridge(x, z) ? 'kaki_kayu' : !lahar && !(A.stream && A.stream.jurang) && w < 1.25 ? 'kaki_air' : ['kawah', 'kota', 'dasar', 'telaga', 'senja', 'pucuk', ...LANTAI].includes(a) ? 'kaki_batu' : a === 'tebing' ? 'kaki_abu' : a === 'puncak' ? 'kaki_kayu' : leafAt(x, z) > .5 ? 'kaki_rumput' : a === 'rawa' ? 'kaki_becek' : 'kaki_rumput', { x, z, v }, 'suasana');
 }
 const zirah_ = (t, o) => pukul('kecrek', t + .015, .05, o, .42 + vr() * .1);
 Object.assign(SFX, {

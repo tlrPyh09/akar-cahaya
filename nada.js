@@ -60,12 +60,12 @@ const genting_ = now => { // something is about to happen: a roar was heard, an 
   if (SAY && SAY.lines.some(l => l[0] === KEMBAR_ || l[0] === KING_ && !state.f.last)) return 1; if (TALE) return 0; if (audio.gawat > now) return 1;
   return FOES.some(f => KIND[f.k].boss && !f.on && !f.dead && Math.hypot(f.x - H.x, f.z - H.z) < tune.genting_dekat);
 };
-const laguBos = f => ({ laras: 'laras', kembar: 'laras', hampa: 'laras', gerhana: 'gerhana', tua: 'tua' }[f.k] || 'bos');
+const laguBos = f => ({ laras: 'laras', kembar: 'laras', hampa: 'laras', gerhana: 'gerhana', tua: 'tua', musim: 'gerhana' }[f.k] || 'bos');
 function pilihLagu() { // which tune belongs to this moment
   if (scene === 'title') return 'judul'; if (FILM && FILM.lagu) return FILM.lagu; const now = audio.ac.currentTime; if (genting_(now)) return 'genting'; if ((TALE || SAY) && duka_()) return 'sedih'; if (TALE) return 'judul'; if (scene === 'over') return null; if (audio.menang > audio.ac.currentTime) return 'menang'; const a = dekatnya(), api = ['kawah', 'kota', 'dasar', 'telaga'].includes(a);
   if (state.bossOn) { const f = FOES.find(o => o.on && !o.dead && KIND[o.k].boss); if (f) return laguBos(f); } if (TUA) return 'tua'; if (state.fight > 0 || SERBU && scene === 'play') { audio.tarung = audio.ac.currentTime; return api ? 'bara' : 'tarung'; }
   if (kini_ && ['tarung', 'bara'].includes(kini_.k) && audio.ac.currentTime - audio.tarung < 2.2) return kini_.k; // a short breath between two foes is no peace yet
-  if (a === 'padang' && !A.sela) { const [x, z] = FIRE.padang, d = Math.hypot(H.x - x + 3, (H.z - z - 1.6) * .8); audio.dekat = d < (audio.dekat ? 11 : 8.5); return audio.dekat ? 'kampung' : 'padang'; } if (ING) return 'ingatan'; return { hutan: 'hutan', rawa: 'rawa', tebing: 'tebing', kawah: 'kawah', kota: 'kota', puncak: 'puncak', dasar: 'dasar', telaga: 'dasar', lembah: 'lembah', senja: cairDi(H.x, H.z) ? 'senja' : 'senjabeku' }[a] || 'padang';
+  if (a === 'padang' && !A.sela) { const [x, z] = FIRE.padang, d = Math.hypot(H.x - x + 3, (H.z - z - 1.6) * .8); audio.dekat = d < (audio.dekat ? 11 : 8.5); return audio.dekat ? 'kampung' : 'padang'; } if (ING) return 'ingatan'; return { hutan: 'hutan', rawa: 'rawa', tebing: 'tebing', kawah: 'kawah', kota: 'kota', puncak: 'puncak', dasar: 'dasar', telaga: 'dasar', lembah: 'lembah', senja: cairDi(H.x, H.z) ? 'senja' : 'senjabeku', lantaisemi: 'senja', lantaipanas: 'kota', lantaigugur: 'tebing', lantaidingin: 'lembah', pucuk: state.f.musimusai ? 'senja' : 'lembah' }[a] || 'padang';
 }
 function music() {
   if (!audio || audio.dead || !audio.bus || audio.ac.state !== 'running') return; const ac = audio.ac, now = ac.currentTime;

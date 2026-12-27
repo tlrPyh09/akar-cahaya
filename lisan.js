@@ -3,7 +3,7 @@
 'use strict';
 const SUARA_ = {}; // "who|first words": the sound
 const lisan = (() => {
-  const RUANG = { '': .3, 'Penjaga Bara': .3, 'Pohon Tua': .5, 'Raja Gerhana': .7, 'Tungku Tua': .6, Baraya: .45, Suara: .8, 'Suara di balik gerbang': .3, Paladin: .06 }; // how much of the hall answers
+  const RUANG = { '': .3, 'Penjaga Bara': .3, 'Pohon Tua': .5, 'Raja Gerhana': .7, 'Tungku Tua': .6, Baraya: .45, Suara: .8, 'Musim Terakhir': .75, Tala: .1, 'Suara di balik gerbang': .3, Paladin: .06 }; // how much of the hall answers
   const KUAT = { biasa: 1, lembut: .8, hangat: .95, tegang: 1.05, sedih: .8, seru: 1.2, tanya: 1, lirih: .65 };
   // The mood is read from the line: its marks first, then the face that goes with it (1 worried, 2 sad, 3 glad)
   const rasaDari = (t, m) => /^["(]?\.\.\./.test(t) ? 'lirih' : /!["']?$/.test(t) ? 'seru' : /\?["']?$/.test(t) ? 'tanya' : ['biasa', 'tegang', 'sedih', 'hangat'][m || 0], kicauDari = t => /!/.test(t) ? 'senang' : /\?/.test(t) ? 'tanya' : /\.\.\./.test(t) ? 'takut' : 'rindu';
@@ -19,7 +19,7 @@ const lisan = (() => {
   }
   const minta = {}, hilang = new Set(), buka = new Map(); // packs asked for, lines without a voice, sounds ready to play
   const muat = b => minta[b] || (minta[b] = new Promise(ok => { if (SUARA_['bab' + b]) return ok(1); const s = document.createElement('script'); s.src = `assets/suara${b}.js`; s.onload = () => ok(1); s.onerror = () => { delete minta[b]; s.remove(); ok(0); }; document.head.append(s); }));
-  const siapkan = a => muat(a === 'pembuka' ? 0 : ['kawah', 'kota', 'dasar', 'telaga'].includes(a) ? 2 : ['lembah', 'senja'].includes(a) ? 3 : 1); // the voices of the chapter we are in
+  const siapkan = a => muat(a === 'pembuka' ? 0 : ['kawah', 'kota', 'dasar', 'telaga'].includes(a) ? 2 : ['lembah', 'senja', 'pucuk', ...LANTAI].includes(a) ? 3 : 1); // the voices of the chapter we are in
   async function ambil(w, t) { // the sound of a line, or null
     const k = w + '|' + pembuka(t); if (buka.has(k)) return buka.get(k); if (!SUARA_[k]) for (const b of w ? [1, 2, 3] : [0]) { await muat(b); if (SUARA_[k]) break; } if (!SUARA_[k]) { hilang.add(k); return null; }
     const s = atob(SUARA_[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const b = await new Promise((ok, no) => { const p = audio.ac.decodeAudioData(u.buffer, ok, no); if (p && p.catch) p.catch(no); }); buka.set(k, b); if (buka.size > 24) buka.delete(buka.keys().next().value); return b;

@@ -5,7 +5,7 @@ const ORANG = { Bram: 'bram', Nira: 'nira', Sura: 'sura', Petani: 'petani', Pene
 const STEPS_ = { petani: [0, 3, 1, 3], penenun: [0, 1, 2, 3], anak: [0, 1, 2, 3], kakek: [0, 1, 2, 3] }, HELLO = { petani: 3, penenun: 1, anak: 1, kakek: 3 }, DAILY = { petani: [1, 0, 1, 2], penenun: [0, 2, 0, 3], anak: [2, 3, 1, 0], kakek: [0, 1, 2, 3] };
 // Which picture, how high off the ground, how far it leans
 function folkPose(p, t) {
-  if (WARGAS[p.k]) return posSenja(p, t); if (p.k === 'laras') return larasFolk(p, t); if (p.k === 'cerek') return cerekFolk(p, t);
+  if (WARGAS[p.k]) return posSenja(p, t); if (p.k === 'tala') return talaFolk(p, t); if (p.k === 'laras') return larasFolk(p, t); if (p.k === 'cerek') return cerekFolk(p, t);
   const f = state.f, k = p.k, d = Math.hypot(p.x - H.x, p.z - H.z), rest = [`${k}_diam${((t / 2.6 + p.o) * 8 | 0) % 8}`], one = (i, lean) => [k + i, 0, lean], hop = () => [k + 1, Math.abs(Math.sin(t * 5)) * .32];
   if (p.moving) { const i = p.ph / 2 | 0; return [`${k}_jalan${STEPS_[k][i % 4]}`, k === 'anak' && i % 4 === 1 ? .1 : i % 2 * .03]; }
   if (SAY && ORANG[SAY.lines[SAY.i][0]] === k) { const m = SAY.lines[SAY.i][2] || 0; return k === 'bram' ? m === 3 ? one(3) : rest : k === 'sura' ? !f.sura ? one(2) : m === 2 ? rest : one(3) : k === 'anak' ? hop() : one(3); }
