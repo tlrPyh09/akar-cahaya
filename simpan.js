@@ -17,7 +17,7 @@ const simpan = (() => {
   // The newest journey known so far
   const baru = L => L.reduce((b, s) => s && (!b || at(s) > at(b)) ? s : b, null), utama = () => baru([ambil(SAVE), awan, panas && !panas.coba ? panas : null]), percobaan = () => baru([ambil(COBA), awanC, panas && panas.coba ? panas : null]), best = () => baru([utama(), percobaan()]);
   function tulis() { // everything that counts goes through here
-    if (!siap) return; const kini = state.sim && state.sim.id || Date.now().toString(36); state.sim = { id: kini, at: 0 }; const t = JSON.stringify(state); if (t !== isi) { isi = t; kotor = 1; } state.sim.at = Date.now();
+    if (!siap) return; const kini = state.sim && state.sim.id || Date.now().toString(36); state.babn = bab.catat(state); state.sim = { id: kini, at: 0 }; const t = JSON.stringify(state); if (t !== isi) { isi = t; kotor = 1; } state.sim.at = Date.now();
     try { if (state.coba) { taruh(COBA, JSON.stringify(state)); lokal = 1; return; } if (tulis.id !== kini) { const old = ambil(SAVE); if (berarti(old) && id(old) !== kini) { taruh(LAMA, JSON.stringify(old)); cadangan = old; } tulis.id = kini; } taruh(SAVE, JSON.stringify(state)); lokal = 1; } catch (e) { lokal = 0; }
   }
   // ---- the player's own document; a refusal only means that this place is not available here

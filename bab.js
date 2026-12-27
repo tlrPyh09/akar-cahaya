@@ -18,10 +18,16 @@ const BAB = [
 ];
 const bab = (() => {
   let asal = null; const $b = $('bb');
-  const kartu = (d, g, n, t, k = '') => `<button class="bk ${k}" data-${d}><img src="assets/${g}.webp" alt="" loading="lazy"><span><b>${n}</b><small>${t}</small></span></button>`;
+  // What opens each chapter: the mark the story leaves when the one before it is done, and the name of that one. Tiga Nyala and the armour of Kakek Bram can be passed by, so who is further on has them open too
+  const KUNCI = [[[], 0], [['duri'], 0], [['usai'], 1], [['usai2'], 2], [['makan'], 3], [['bibir'], 4], [['kotausai'], 5], [['babdua'], 6], [['jobbara', 'sarung'], 7], [['lembahusai'], 8], [['senjausai'], 9], [['senjausai'], 9]], BUKA = 'akar-cahaya-bab', semua = Q.has('bukabab'); let jauh = 0, lihat = 0; // jauh: the furthest open chapter, on this device or in any journey known here
+  const capai = s => { if (!s || !s.f) return 0; let n = Math.min(BAB.length - 1, Math.max(0, s.babn | 0)); KUNCI.forEach(([L], i) => { if (i > n && L.some(k => s.f[k])) n = i; }); return n; };
+  function gabung() { lihat = 1; try { jauh = Math.max(jauh, Math.min(BAB.length - 1, localStorage.getItem(BUKA) | 0)); } catch (e) { /* the journeys know it too */ } for (const s of [simpan.utama(), simpan.percobaan(), simpan.cadangan]) jauh = Math.max(jauh, capai(s)); }
+  function catat(s) { if (!lihat) gabung(); const n = Math.max(jauh, capai(s)); if (n > jauh && scene !== 'title') simpan.tanda('Bab baru terbuka di Pilih Bab'); jauh = n; try { localStorage.setItem(BUKA, n); } catch (e) { /* no storage */ } return n; } // goes along with every journey, so a new story does not lock anything again
+  const buka_ = i => semua || i <= jauh;
+  const kartu = (d, g, n, t, k = '') => `<button class="bk ${k}" ${k === 'kunci' ? 'disabled' : `data-${d}`}><img src="assets/${g}.webp" alt="" loading="lazy"><span><b>${n}</b><small>${t}</small></span></button>`;
   function buka() {
-    const u = simpan.utama(), c = simpan.percobaan(), G = s => TO_[s.area] === 'pohon_jurus' ? 'adegan0' : TO_[s.area]; asal = document.activeElement;
-    $b.innerHTML = `<div class="bi"><div class="bh"><h2>Pilih Bab</h2><button data-tutup aria-label="Tutup" class="x"></button></div>${u ? kartu('utama', G(u), 'Perjalanan utama', simpan.sebut(u), 'ut') : ''}${c ? kartu('coba', G(c), 'Lanjutkan bab terakhir', simpan.sebut(c), 'ut') : ''}<p>${u ? 'Bab yang kamu pilih disimpan terpisah. Perjalanan utamamu tidak berubah.' : 'Level dan perlengkapan sudah disiapkan untuk tiap bab.'}</p>${BAB.map((b, i) => kartu(`bab="${i}"`, b.g, b.n, (b.s ? `Level ${JSON.parse(b.s).lv} · ` : '') + b.t)).join('')}</div>`;
+    gabung(); const u = simpan.utama(), c = simpan.percobaan(), G = s => TO_[s.area] === 'pohon_jurus' ? 'adegan0' : TO_[s.area]; asal = document.activeElement;
+    $b.innerHTML = `<div class="bi"><div class="bh"><h2>Pilih Bab</h2><button data-tutup aria-label="Tutup" class="x"></button></div>${u ? kartu('utama', G(u), 'Perjalanan utama', simpan.sebut(u), 'ut') : ''}${c ? kartu('coba', G(c), 'Lanjutkan bab terakhir', simpan.sebut(c), 'ut') : ''}<p>${u ? 'Bab yang kamu pilih disimpan terpisah. Perjalanan utamamu tidak berubah.' : 'Level dan perlengkapan sudah disiapkan untuk tiap bab.'}${semua || jauh > BAB.length - 2 ? '' : ' Bab berikutnya terbuka setelah bab sebelumnya selesai.'}</p>${BAB.map((b, i) => !buka_(i) ? kartu('', b.g, b.n, `Terkunci · selesaikan ${BAB[KUNCI[i][1]].n}`, 'kunci') : kartu(`bab="${i}"`, b.g, b.n, (b.s ? `Level ${JSON.parse(b.s).lv} · ` : '') + b.t)).join('')}</div>`;
     $b.hidden = false; $b.scrollTop = 0; $b.querySelector('.x').focus({ preventScroll: true }); sfx('ui');
   }
   function kode(t = '', n = '') { // a journey brought along from the browser, or from another phone
@@ -35,5 +41,5 @@ const bab = (() => {
   function pilih(i) { const b = BAB[i]; if (b.s) { const s = JSON.parse(b.s); if (s.bag.ramuanbiru === undefined) { s.bag.ramuanbiru = tune.rb_bab; s.cepat = 'ramuanbiru'; for (const [t, q] of [['senjata', 'atk'], ['zirah', 'def']]) { const nilai = k => BARANG[k][q] ? BARANG[k][q]() : 0; s.gear[t] = Object.keys(s.bag).filter(k => s.bag[k] && BARANG[k] && BARANG[k].k === t && !BARANG[k].besar).reduce((a, k) => nilai(k) > nilai(a) ? k : a, s.gear[t]); } } return masuk({ ...s, coba: 1 }); } tutup(); newStory(simpan.utama() ? 1 : 0); }
   $b.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if ('tutup' in d) { tutup(); return sfx('ui'); } if ('tempel' in d) { sfx('ui'); return periksa(aplikasi ? aplikasi.tempel() : ''); } if ('muat' in d) { const t = $('kd').value, s = simpan.buka(t); if (s && b.textContent.startsWith('Mainkan')) return masuk(s); sfx('ui'); return periksa(t); } if ('utama' in d) return masuk(simpan.utama()); if ('coba' in d) return masuk(simpan.percobaan()); if (d.bab) return pilih(+d.bab); };
   $('bab').onclick = buka; $('kode').onclick = () => { kode(); sfx('ui'); };
-  return { buka, tutup, pilih, get on() { return !$b.hidden; } };
+  return { buka, tutup, pilih, catat, capai, get on() { return !$b.hidden; } };
 })();
