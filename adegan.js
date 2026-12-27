@@ -1,12 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Painted pages: the opening told in four pictures, four turning points of the chapter, the closing ones, and the map of the whole country.
+// Painted pages: four turning points of the chapter, the closing ones, and the map of the whole country.
 'use strict';
-const OPENING = [
-  [0, 'Dahulu, Jantung Akar berdenyut di dada Pohon Tua. Selama ia menyala, padang tetap emas dan tidak ada yang takut pada malam.'],
-  [1, 'Dua penjaganya mulai takut kehilangan cahaya itu. Masing-masing menariknya ke arahnya sendiri, sampai jantung itu terbelah.'],
-  [2, 'Cahaya yang terbelah mengubah siapa pun yang menggenggamnya. Yang satu menjadi Ibu Spora. Yang satu lagi menjadi Raja Bara.'],
-  [3, 'Lama sesudah itu, seorang Paladin terbangun di bawah akar yang sama. Tidak jauh darinya, sebutir telur mulai retak.'],
-], CLOSING = [
+const CLOSING = [
   [0, 'Cahaya turun lewat batang, mengalir ke akar, lalu ke seluruh negeri. Malam itu tidak ada yang takut.'],
   [4, 'Tapi di balik longsoran timur, abu turun seperti salju.'],
   [9, 'Menara-menara tua menyala satu per satu, padahal tidak ada yang tinggal di sana. Dan di menara tertinggi, seseorang balas menatap.'],
@@ -24,7 +19,6 @@ const beat_ = (k, then) => tale(BEATS[k], () => { scene = 'play'; then(); }); //
 const turn = () => { if (performance.now() - TALE.at > 450) page(); }; // a hasty tap from the talk before does not skip a picture
 function page() { if (!TALE) return; TALE.at = performance.now(); if (++TALE.i >= TALE.pages.length) return endTale(); const [n, t, soon] = TALE.pages[TALE.i], a = $('ai'), b = a.cloneNode(); b.src = gambar(n); a.replaceWith(b); $('at').textContent = t; $('ab').hidden = soon !== 1; $('ad').classList.toggle('segera', !!soon); $('ad').classList.toggle('tebing', n === 9); $('ad').classList.toggle('atas', n === 20); $('an').textContent = `${TALE.i + 1} / ${TALE.pages.length}`; $('an').hidden = TALE.pages.length < 2; $('as').hidden = TALE.i === TALE.pages.length - 1; if (TALE.i) sfx('ui'); }
 function endTale() { const f = TALE && TALE.then; TALE = null; $('ad').hidden = true; document.body.classList.remove('tale'); if (f) f(); }
-const newStory = coba => { layar.begin(); startAudio(); $('m').hidden = true; tale(OPENING, () => afresh(coba)); };
 $('ad').onclick = e => { if (e.target.id === 'as') endTale(); else turn(); };
 // ---- the country: every place already visited can be returned to -----------------------------------------
 const PLACES = [['padang', 'Padang Akar', 50, 83], ['puncak', 'Puncak Pohon Tua', 50, 50], ['hutan', 'Hutan Kabut', 25, 59], ['rawa', 'Rawa Spora', 21, 27], ['tebing', 'Tebing Abu', 74, 48], ['kawah', 'Bibir Kawah', 86, 26], ['kota', 'Kota Penempa', 93, 15], ['dasar', 'Dasar Kawah', 78, 11], ['telaga', 'Telaga Bara', 64, 7]];

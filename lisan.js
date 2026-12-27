@@ -1,9 +1,9 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Speaking: the first words of a line are really said, each by the voice of the one who speaks (ElevenLabs spoke them, tools/suara11.py cut them, assets/suara1.js to suara3.js hold them, one per chapter). The rest is read in silence. Kiru chirps.
+// Speaking: the first words of a line are really said, each by the voice of the one who speaks (ElevenLabs spoke them, tools/suara11.py cut them, assets/suara1.js to suara3.js hold them, one per chapter). The rest is read in silence. Kiru chirps. The teller of the opening says every word (assets/suara0.js).
 'use strict';
 const SUARA_ = {}; // "who|first words": the sound
 const lisan = (() => {
-  const RUANG = { 'Penjaga Bara': .3, 'Pohon Tua': .5, 'Raja Gerhana': .7, 'Tungku Tua': .6, Baraya: .45, Suara: .8, 'Suara di balik gerbang': .3, Paladin: .06 }; // how much of the hall answers
+  const RUANG = { '': .3, 'Penjaga Bara': .3, 'Pohon Tua': .5, 'Raja Gerhana': .7, 'Tungku Tua': .6, Baraya: .45, Suara: .8, 'Suara di balik gerbang': .3, Paladin: .06 }; // how much of the hall answers
   const KUAT = { biasa: 1, lembut: .8, hangat: .95, tegang: 1.05, sedih: .8, seru: 1.2, tanya: 1, lirih: .65 };
   // The mood is read from the line: its marks first, then the face that goes with it (1 worried, 2 sad, 3 glad)
   const rasaDari = (t, m) => /^["(]?\.\.\./.test(t) ? 'lirih' : /!["']?$/.test(t) ? 'seru' : /\?["']?$/.test(t) ? 'tanya' : ['biasa', 'tegang', 'sedih', 'hangat'][m || 0], kicauDari = t => /!/.test(t) ? 'senang' : /\?/.test(t) ? 'tanya' : /\.\.\./.test(t) ? 'takut' : 'rindu';
@@ -19,9 +19,9 @@ const lisan = (() => {
   }
   const minta = {}, hilang = new Set(), buka = new Map(); // packs asked for, lines without a voice, sounds ready to play
   const muat = b => minta[b] || (minta[b] = new Promise(ok => { if (SUARA_['bab' + b]) return ok(1); const s = document.createElement('script'); s.src = `assets/suara${b}.js`; s.onload = () => ok(1); s.onerror = () => { delete minta[b]; s.remove(); ok(0); }; document.head.append(s); }));
-  const siapkan = a => muat(['kawah', 'kota', 'dasar', 'telaga'].includes(a) ? 2 : ['lembah', 'senja'].includes(a) ? 3 : 1); // the voices of the chapter we are in
+  const siapkan = a => muat(a === 'pembuka' ? 0 : ['kawah', 'kota', 'dasar', 'telaga'].includes(a) ? 2 : ['lembah', 'senja'].includes(a) ? 3 : 1); // the voices of the chapter we are in
   async function ambil(w, t) { // the sound of a line, or null
-    const k = w + '|' + pembuka(t); if (buka.has(k)) return buka.get(k); if (!SUARA_[k]) for (const b of [1, 2, 3]) { await muat(b); if (SUARA_[k]) break; } if (!SUARA_[k]) { hilang.add(k); return null; }
+    const k = w + '|' + pembuka(t); if (buka.has(k)) return buka.get(k); if (!SUARA_[k]) for (const b of w ? [1, 2, 3] : [0]) { await muat(b); if (SUARA_[k]) break; } if (!SUARA_[k]) { hilang.add(k); return null; }
     const s = atob(SUARA_[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const b = await new Promise((ok, no) => { const p = audio.ac.decodeAudioData(u.buffer, ok, no); if (p && p.catch) p.catch(no); }); buka.set(k, b); if (buka.size > 24) buka.delete(buka.keys().next().value); return b;
   }
   let kini = null, giliran = 0; const siap = () => audio && audio.bus && !audio.dead && !muted && audio.ac.state === 'running';
@@ -33,7 +33,7 @@ const lisan = (() => {
     if (!siap()) return; let o = at ? tempatkan(at, audio.bus.efek) : audio.bus.efek; if (tutup) { const f = audio.ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(o); o = f; } putar(kicau(k, [1, .74, .5][stage()]), tutup ? .4 : .15, o);
   }
   function mulai(w, t, rasa, m) { // a new line is on the page; m: the face beside it
-    diam(); if (!w || !siap()) return; if (w === KIRU_) return cicit(KICAU[rasa] ? rasa : kicauDari(t)); if (w === RUNE) return mulaiUcap(w); const g = giliran, at = performance.now();
+    diam(); if (!w && !(FILM && FILM.narasi) || !siap()) return; if (w === KIRU_) return cicit(KICAU[rasa] ? rasa : kicauDari(t)); if (w === RUNE) return mulaiUcap(w); const g = giliran, at = performance.now();
     ambil(w, t).then(b => { if (b && g === giliran && siap() && performance.now() - at < 1500) kini = putar(b, tune.suara_tokoh * KUAT[rasa || rasaDari(t, m)], audio.bus.efek, RUANG[w] || 0); }).catch(() => { /* a line without a voice is still a line */ });
   }
   const lanjut = (w, n, t) => { if (w === RUNE) ucap(w, n, t[n - 1]); }; // only the old stones murmur on

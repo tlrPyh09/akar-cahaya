@@ -19,7 +19,7 @@ function buildKampung(S) {
 const BARA_ = [lin('#1d1112'), lin('#ff8a2e').multiplyScalar(1.9)], KUAH_ = [lin('#1a2b27'), lin('#3fae74').multiplyScalar(.5)];
 function kampungDraw(V, t) {
   const f = state.f; V.tempa.api.visible = !!f.tungku; V.tempa.bara.material.color.copy(BARA_[f.tungku ? 1 : 0]); V.kedai.api.visible = !!f.half1; V.kedai.kuah.material.color.copy(KUAH_[f.half1 ? 1 : 0]); V.cage.G.visible = !f.half1; V.cage.pintu.rotation.y = f.bram ? -1.9 : 0;
-  V.bramLamp.intensity = f.tungku ? 11 + Math.sin(t * 13) * 1.4 : 0; V.niraLamp.intensity = f.half1 ? 7 + Math.sin(t * 9) : 0; V.suraLamp.intensity = f.half1 ? 7 : 0; V.nail.visible = !!f.tancap;
+  V.bramLamp.intensity = f.tungku ? 11 + Math.sin(t * 13) * 1.4 : 0; V.niraLamp.intensity = f.half1 ? 7 + Math.sin(t * 9) : 0; V.suraLamp.intensity = f.half1 ? 7 : 0; V.nail.visible = !!f.tancap && !f.jalanabu; /* it melts when the way opens; left behind it looked like a spear shard nobody could take */
   if (f.tungku && Math.abs(H.x - V.tempa.asap[0]) < 12 && vr() < .09) burst(...V.tempa.asap, 1, '#b9b3a6', .35, { g: -1.1, l: 1.9, s: 8 }); for (const a of V.asap) if (Math.abs(H.x - a.x) < 12 && vr() < .035) burst(a.x, a.y, a.z, 1, '#cfc8ba', .3, { g: -.9, l: 2, s: 7 });
 }
 const KAMPUNG = { bram: [-4.7, 6.5], nira: [2.35, 7.5], sura: [-7.7, 10.1] };

@@ -163,6 +163,7 @@ function journal() { // one card for the next step, one for each errand, and the
 // Older journeys are set where they were on the longer road
 function lengthen(s) {
   s.st.jiwa = s.st.jiwa || 0; // journeys from before MP
+  if (s.f.janji && s.bag) delete s.bag.mata; // the shards became the spear
   if (!s.mb) { s.mb = 1; if (s.bag) s.bag.ramuanbiru = Math.max(s.bag.ramuanbiru || 0, tune.rb_bab); } if (s.cepat === 'ramuanbiru') s.cepat = null; // once: some ran dry while nothing could be brewed or bought
   pohonBaru(s); if (s.f.half1 && !s.f.sura) for (const q of ['duri', 'sura', 'lidah', 'syair', 'benih']) s.f[q] = 1; // the first boss once fell through her own gate, and Sura was never freed
    if (s.up) s.up.aksesori = s.up.aksesori || 0; if (s.untung) s.untung.aksesori = s.untung.aksesori || 0;  if (s.v === 2) return s; const f = s.f, on = (...k) => k.forEach(q => f[q] = 1); s.v = 2; s.keping = s.keping || 0; s.up = s.up || { senjata: 0, zirah: 0, aksesori: 0 }; s.untung = { senjata: 0, zirah: 0, aksesori: 0 }; s.sarang = {}; s.emas = 0; s.buru = null; if (!f.ward0 && !f.ward1 && !f.ward2 && !f.half1) return s; s.up.senjata = 1; s.keping += 60; Object.assign(s.bag, { lentera: 1 }); on('bram', 'tungku', 'tempa1', 'lentera', 'nira', 'minyak'); if (f.half1) on('ward0', 'ward1', 'ward2', 'duri', 'sura', 'lidah', 'syair', 'benih'); if (f.put1) on('bela', 'paku', 'tancap'); if (f.last) on('malam', 'pamit_bram', 'pamit_nira', 'pamit_sura', 'naik', 'bayang'); if (f.naik) on('malam', 'pamit_bram', 'pamit_nira', 'pamit_sura'); return s;
